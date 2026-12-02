@@ -116,7 +116,8 @@ export function Drill({ drill, mode, poolSpec }: { drill: DrillParam; mode: 'cal
     if (mode === 'fast') {
       const last = all.length >= ROUND_LENGTH
       later(() => (last ? finish(all) : nextQuestion()), right ? FAST_SHOW_RIGHT_MS : FAST_SHOW_WRONG_MS)
-    } else if (voice && settings.speakAfterAnswer) {
+    } else if (voice && settings.speakAfterAnswer && !hinted) {
+      // Said once: if the hint button already played it, don't repeat it.
       speak(speechFor(q), voice)
     }
   }
@@ -221,7 +222,7 @@ export function Drill({ drill, mode, poolSpec }: { drill: DrillParam; mode: 'cal
 
 const ASK: Record<Question['kind'], string> = {
   class: 'Mihin luokkaan kirjain kuuluu?',
-  initial: 'Miltä kirjain kuulostaa tavun alussa?',
+  initial: 'Miltä kirjain kuulostaa yksinään tavun alussa?',
   final: 'Miltä kirjain kuulostaa tavun lopussa?',
   sound: 'Mitkä kirjaimet alkavat tällä äänteellä? Valitse kaikki.',
   vowelSound: 'Miltä vokaali kuulostaa?',

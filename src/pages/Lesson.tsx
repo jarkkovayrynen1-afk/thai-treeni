@@ -1,11 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { BackLink, ClassTag, Letter, RichText, ThaiText } from '../components/common'
+import { BackLink, ClassTag, Letter, RichText, SpeakButton, ThaiText } from '../components/common'
 import { FAMILY_SLUG } from '../useFamily'
 import { LetterCard } from '../components/LetterCard'
 import { VowelCard, VowelFormText } from '../components/VowelCard'
 import { CONSONANTS, FINAL_SOUNDS } from '../data/consonants'
 import { INTROS, LESSON_BY_ID, MNEMONIC, VOWEL_LESSON_BY_ID, type ClassIntro } from '../data/lessons'
 import { FINAL_LABEL } from '../i18n/fi'
+import { wordOf } from '../drills/questions'
 import { ALL_LESSONS, FAMILY_MIX, type AnyLesson } from '../progress'
 import { href } from '../router'
 import { markLessonDone } from '../storage/store'
@@ -84,6 +85,68 @@ function IntroCard({ intro, tag }: { intro: ClassIntro; tag?: ReactNode }) {
           <RichText text={intro.classLine} /> {tag}
         </p>
       )}
+      {intro.honam && <HoNamDemo />}
+    </div>
+  )
+}
+
+/** ห นำ shown, not just told: silent ห + sonorant, a minimal pair, three examples. */
+function HoNamDemo() {
+  const word = (thai: string) => {
+    const w = wordOf(thai)
+    return (
+      <span className="example">
+        <ThaiText text={thai} className="ex-thai" />
+        <SpeakButton text={thai} label={`Kuuntele ${w.rom}`} />
+        <span className="small muted">
+          {w.rom} · {w.fi}
+        </span>
+      </span>
+    )
+  }
+  return (
+    <div className="stack">
+      <h2>
+        <RichText text="Äänetön ห · ห นำ" />
+      </h2>
+      <p>
+        <RichText text="Äänetön ห laitetaan matalan luokan kirjaimen eteen (ง ญ น ม ย ร ล ว). ห:ta ei lausuta, mutta se saa tavun käyttäytymään kuin korkea luokka – jolloin tooni muuttuu." />
+      </p>
+      <div className="honam-eq" aria-label="ห plus ม on หม">
+        <span>
+          <span className="th letter high silent">ห</span>
+          <span className="label">äänetön · ▲ korkea</span>
+        </span>
+        <span>+</span>
+        <span>
+          <Letter char="ม" />
+          <span className="label">m · ▼ matala</span>
+        </span>
+        <span>→</span>
+        <span>
+          <span className="th">
+            <span className="letter high silent">ห</span>
+            <span className="letter low">ม</span>
+          </span>
+          <span className="label">luetaan m · ▲ korkea</span>
+        </span>
+      </div>
+      <p className="small muted">Ääriviivalla piirretty kirjain on äänetön. Sen väri kertoo silti luokan – tässä korkean.</p>
+      <div className="honam-pair">
+        <div>
+          <ThaiText text="มา" className="ex-thai" /> maa
+          <div className="small muted">tulla · keskitooni</div>
+        </div>
+        <div>
+          <ThaiText text="หมา" className="ex-thai" /> mǎa
+          <div className="small muted">koira · nouseva tooni</div>
+        </div>
+      </div>
+      <div className="examples">
+        {word('หมา')}
+        {word('หนู')}
+        {word('หลาย')}
+      </div>
     </div>
   )
 }

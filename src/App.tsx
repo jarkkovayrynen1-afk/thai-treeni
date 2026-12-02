@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { TabBar } from './components/common'
+import { TabBar, Toast } from './components/common'
 import { Alphabet } from './pages/Alphabet'
 import { Drill } from './pages/Drill'
 import { Home } from './pages/Home'
@@ -26,12 +26,15 @@ export default function App() {
   if (page === 'harjoitus') {
     const drill = query.get('drill') ?? 'mix'
     return (
-      <Drill
-        key={query.toString()}
-        drill={isDrill(drill) ? drill : 'mix'}
-        mode={query.get('mode') === 'fast' ? 'fast' : 'calm'}
-        poolSpec={query.get('pool')}
-      />
+      <>
+        <Drill
+          key={query.toString()}
+          drill={isDrill(drill) ? drill : 'mix'}
+          mode={query.get('mode') === 'fast' ? 'fast' : 'calm'}
+          poolSpec={query.get('pool')}
+        />
+        <Toast />
+      </>
     )
   }
 
@@ -53,6 +56,7 @@ export default function App() {
         <Home />
       )}
       <TabBar />
+      <Toast />
     </>
   )
 }

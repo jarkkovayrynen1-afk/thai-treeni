@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { BackLink } from '../components/common'
-import { useThaiVoice } from '../speech/speak'
+import { missingVoiceHelp, useThaiVoice } from '../speech/speak'
 import { exportJson, importJson, resetProgress, updateSettings, useAppState } from '../storage/store'
 
 const SECONDS = [3, 5, 8]
@@ -66,8 +66,7 @@ export function Settings() {
           </>
         ) : (
           <p className="small">
-            Tästä laitteesta ei löytynyt thain puheääntä, joten 🔊-painikkeet on piilotettu. Androidilla: <b>Asetukset → Järjestelmä → Kielet → Tekstistä puheeksi</b>
-            {' → '}Google-moottorin asetukset → Asenna äänidata → <b>thai</b>. Sulje ja avaa sovellus sen jälkeen uudelleen.
+            {missingVoiceHelp()} Ilman thai-ääntä 🔊-painikkeet näkyvät himmeinä 🔇-merkkeinä.
           </p>
         )}
       </section>

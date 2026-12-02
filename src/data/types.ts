@@ -24,6 +24,8 @@ export interface Consonant {
   /** Paiboon initial sound; '' for อ (silent vowel carrier). */
   initial: string
   initialNote?: string
+  /** Where a rare letter is still seen today (shown on its card). */
+  usage?: string
   /** null = cannot end a syllable. */
   final: FinalSound | null
   freq: Frequency

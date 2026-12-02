@@ -27,6 +27,14 @@ const CONFUSABLE: Record<string, string[]> = {
   f: ['p', 'w', 'h'], h: ['k', '', 's'], '': ['h', 'ng', 'y'], ng: ['n', 'g', 'y'],
   n: ['m', 'ng', 'l'], m: ['n', 'b', 'w'], r: ['l', 'n', 'd'], l: ['r', 'n', 'y'], w: ['b', 'f', 'y'],
 }
+/**
+ * Sounds a letter really has in some words, so offering them as WRONG options would
+ * reject a right answer: ห is silent in ห นำ (หมา), ฑ is d in บัณฑิต, ร is l in
+ * everyday speech. They are never used as distractors for these letters.
+ */
+export const ALSO_RIGHT: Record<string, string[]> = { ห: [''], ฑ: ['d'], ร: ['l'] }
+const alsoRight = (letter: string, sound: string) => ALSO_RIGHT[letter]?.includes(sound) ?? false
+
 const ALL_VOWEL_SOUNDS = [...new Set(VOWELS.map((v) => v.rom))]
 const WORD_BY_THAI = new Map(WORDS.map((w) => [w.thai, w]))
 
@@ -62,7 +70,7 @@ export function makeQuestion(drill: DrillId, ctx: QuestionContext): Question {
       const right = consonant(letter).initial
       const poolSounds = [...new Set(pool.map((l) => consonant(l).initial))]
       const distractors = uniq([...shuffle(CONFUSABLE[right] ?? [], rng), ...shuffle(poolSounds, rng), ...shuffle(ALL_INITIALS, rng)])
-        .filter((s) => s !== right)
+        .filter((s) => s !== right && !alsoRight(letter, s))
         .slice(0, 3)
       return { kind: 'initial', letter, options: shuffle([right, ...distractors], rng) }
     }
@@ -76,7 +84,7 @@ export function makeQuestion(drill: DrillId, ctx: QuestionContext): Question {
       // A sound is as urgent as its weakest letter.
       const sound = pickWeighted([...bySound.keys()], (s) => Math.max(...bySound.get(s)!.map(w)), recent, rng)
       const correct = bySound.get(sound)!
-      const others = shuffle(pool.filter((l) => !correct.includes(l)), rng)
+      const others = shuffle(pool.filter((l) => !correct.includes(l) && !alsoRight(l, sound)), rng)
       const options = shuffle([...correct, ...others.slice(0, Math.max(3, 8 - correct.length))].slice(0, 8), rng)
       return { kind: 'sound', sound, options, correct }
     }

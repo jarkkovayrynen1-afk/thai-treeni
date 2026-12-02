@@ -23,6 +23,8 @@ const ROWS: Row[] = [
   ['ปลา', 'bplaa', 'kala', 'mid', 'live', 'long', '', 'mid'],
   ['ดำ', 'dam', 'musta', 'mid', 'live', 'short', '', 'mid'],
   ['เดิน', 'dəən', 'kävellä', 'mid', 'live', 'long', '', 'mid'],
+  ['เจอ', 'jəə', 'tavata, löytää', 'mid', 'live', 'long', '', 'mid'],
+  ['ไกล', 'glai', 'kaukana', 'mid', 'live', 'short', '', 'mid'],
 
   // ── Keskiluokka · kuollut · ei merkkiä → matala
   ['ปาก', 'bpàak', 'suu', 'mid', 'dead', 'long', '', 'low'],
@@ -38,6 +40,8 @@ const ROWS: Row[] = [
   ['เกาะ', 'gɔ̀', 'saari', 'mid', 'dead', 'short', '', 'low'],
   ['บาท', 'bàat', 'baht (rahayksikkö)', 'mid', 'dead', 'long', '', 'low'],
   ['กฎ', 'gòt', 'sääntö', 'mid', 'dead', 'short', '', 'low'],
+  ['ดึก', 'dʉ̀k', 'myöhään illalla', 'mid', 'dead', 'short', '', 'low'],
+  ['เปียก', 'bpìiak', 'märkä', 'mid', 'dead', 'long', '', 'low'],
 
   // ── Keskiluokka · ไม้เอก → matala
   ['ไก่', 'gài', 'kana', 'mid', 'live', 'short', '่', 'low'],
@@ -93,6 +97,9 @@ const ROWS: Row[] = [
   ['สวย', 'sǔuai', 'kaunis', 'high', 'live', 'long', '', 'rising'],
   ['หิว', 'hǐu', 'nälkäinen', 'high', 'live', 'short', '', 'rising'],
   ['ขอ', 'kɔ̌ɔ', 'pyytää', 'high', 'live', 'long', '', 'rising'],
+  ['ถือ', 'tʉ̌ʉ', 'pitää kädessä', 'high', 'live', 'long', '', 'rising'],
+  ['สวน', 'sǔuan', 'puutarha', 'high', 'live', 'long', '', 'rising'],
+  ['เสา', 'sǎo', 'pylväs', 'high', 'live', 'short', '', 'rising'],
 
   // ── Korkea luokka · kuollut · ei merkkiä → matala
   ['ผัก', 'pàk', 'vihannes', 'high', 'dead', 'short', '', 'low'],
@@ -107,6 +114,7 @@ const ROWS: Row[] = [
   ['แขก', 'kɛ̀ɛk', 'vieras', 'high', 'dead', 'long', '', 'low'],
   ['ฉีด', 'chìit', 'ruiskuttaa, pistää', 'high', 'dead', 'long', '', 'low'],
   ['สัตว์', 'sàt', 'eläin', 'high', 'dead', 'short', '', 'low'],
+  ['ขวด', 'kùuat', 'pullo', 'high', 'dead', 'long', '', 'low'],
 
   // ── Korkea luokka · ไม้เอก → matala
   ['ไข่', 'kài', 'muna', 'high', 'live', 'short', '่', 'low'],
@@ -145,6 +153,11 @@ const ROWS: Row[] = [
   ['ใคร', 'krai', 'kuka', 'low', 'live', 'short', '', 'mid'],
   ['ทราย', 'saai', 'hiekka', 'low', 'live', 'long', '', 'mid'],
   ['เชิญ', 'chəən', 'olkaa hyvä (kutsu)', 'low', 'live', 'long', '', 'mid'],
+  ['คือ', 'kʉʉ', 'eli; on (määritelmä)', 'low', 'live', 'long', '', 'mid'],
+  ['คุณ', 'kun', 'sinä (kohtelias)', 'low', 'live', 'short', '', 'mid'],
+  ['พอ', 'pɔɔ', 'riittää', 'low', 'live', 'long', '', 'mid'],
+  ['คอ', 'kɔɔ', 'kaula', 'low', 'live', 'long', '', 'mid'],
+  ['ครัว', 'kruua', 'keittiö', 'low', 'live', 'long', '', 'mid'],
 
   // ── Matala luokka (pari) · kuollut, lyhyt → korkea
   ['คิด', 'kít', 'ajatella', 'low', 'dead', 'short', '', 'high'],
@@ -207,6 +220,10 @@ const ROWS: Row[] = [
   ['ใน', 'nai', 'sisällä', 'low', 'live', 'short', '', 'mid'],
   ['เมือง', 'mʉʉang', 'kaupunki', 'low', 'live', 'long', '', 'mid'],
   ['เลย', 'ləəi', 'painotussana; siis', 'low', 'live', 'long', '', 'mid'],
+  ['ลืม', 'lʉʉm', 'unohtaa', 'low', 'live', 'long', '', 'mid'],
+  ['ยืน', 'yʉʉn', 'seistä', 'low', 'live', 'long', '', 'mid'],
+  ['เรียน', 'riian', 'opiskella', 'low', 'live', 'long', '', 'mid'],
+  ['เมีย', 'miia', 'vaimo (arkikieli)', 'low', 'live', 'long', '', 'mid'],
 
   // ── Matala luokka (yksinäinen) · kuollut, lyhyt → korkea
   ['นก', 'nók', 'lintu', 'low', 'dead', 'short', '', 'high'],

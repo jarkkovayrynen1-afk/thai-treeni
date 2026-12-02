@@ -24,7 +24,8 @@ export const LESSONS: Lesson[] = [
   { id: 'lowp-rare', cls: 'low', lowKind: 'paired', title: 'Matala, parit: harvinaiset', letters: ['ฆ', 'ฑ', 'ฒ', 'ฌ', 'ฅ'], optional: true },
   { id: 'lows-1', cls: 'low', lowKind: 'sonorant', title: 'Matala, yksinäiset 1', letters: ['ง', 'น', 'ม', 'ย'] },
   { id: 'lows-2', cls: 'low', lowKind: 'sonorant', title: 'Matala, yksinäiset 2', letters: ['ร', 'ล', 'ว', 'ญ', 'ณ'] },
-  { id: 'lows-rare', cls: 'low', lowKind: 'sonorant', title: 'Matala, yksinäiset: harvinainen', letters: ['ฬ'], optional: true },
+  // The id stays 'lows-rare' so earlier progress is kept; ฬ is common enough (นาฬิกา, กีฬา) to be required.
+  { id: 'lows-rare', cls: 'low', lowKind: 'sonorant', title: 'Matala, yksinäiset 3', letters: ['ฬ'] },
 ]
 
 export const LESSON_BY_ID: ReadonlyMap<string, Lesson> = new Map(LESSONS.map((l) => [l.id, l]))
@@ -39,6 +40,8 @@ export interface ClassIntro {
   paragraphs: string[]
   /** Closing line followed by the class's coloured tag. */
   classLine?: string
+  /** Show the ห นำ explanation (silent ห in front of a sonorant). */
+  honam?: boolean
 }
 
 /** Shown before the first lesson of each group. */
@@ -72,8 +75,8 @@ export const INTROS: Record<string, ClassIntro> = {
     heading: 'Matala luokka: yksinäiset · อักษรเดี่ยว',
     paragraphs: [
       'Yksinäisillä (10 kpl: ง ญ ณ น ม ย ร ล ว ฬ) ei ole korkean luokan kaksosta.',
-      'Siksi kahdeksan niistä (ง ญ น ม ย ร ล ว) voi saada eteensä äänettömän ห:n, joka ”lainaa” tavulle korkean luokan: หมา luetaan mǎa. Tätä kutsutaan nimellä ห นำ, ja se tulee vastaan tooniharjoituksissa.',
     ],
+    honam: true,
   },
 }
 

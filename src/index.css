@@ -1,10 +1,14 @@
-/* Sarabun (looped, textbook-style letters) only for Thai code points; Latin uses the system font. */
+/* Sarabun (looped, textbook-style letters) only for Thai code points; Latin uses the system font.
+   size-adjust is THE Thai text size: every Thai glyph in the app is drawn at 2× the
+   surrounding font size, so Thai is never smaller than the Finnish around it. The few
+   giant display glyphs below use halved rem sizes so they grow less and still fit a phone. */
 @font-face {
   font-family: 'ThaiLooped';
   font-weight: 400;
   font-display: swap;
   src: url('./assets/fonts/sarabun-thai-400-normal.woff2') format('woff2');
   unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC;
+  size-adjust: 200%;
 }
 @font-face {
   font-family: 'ThaiLooped';
@@ -12,6 +16,7 @@
   font-display: swap;
   src: url('./assets/fonts/sarabun-thai-600-normal.woff2') format('woff2');
   unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC;
+  size-adjust: 200%;
 }
 
 :root {
@@ -417,7 +422,7 @@ p {
 }
 
 .letter-card .big {
-  font-size: 7.5rem;
+  font-size: 4.5rem;
 }
 
 .letter-card .name {
@@ -520,7 +525,7 @@ p {
 }
 
 .prompt .big {
-  font-size: 8.5rem;
+  font-size: 5rem;
 }
 
 .prompt .sound {
@@ -713,7 +718,7 @@ p {
 }
 
 .stat-table .l {
-  font-size: 1.8rem;
+  font-size: 1.2rem;
   width: 56px;
 }
 
@@ -813,7 +818,7 @@ textarea {
 
 .letter-card .vform.big,
 .prompt .vform.big {
-  font-size: 5.5rem;
+  font-size: 3.25rem;
 }
 
 .vowel-rom {
@@ -852,7 +857,7 @@ textarea {
 }
 
 .prompt .word-big {
-  font-size: 5rem;
+  font-size: 3rem;
   line-height: 1.3;
 }
 
@@ -880,7 +885,7 @@ textarea {
 }
 
 .grid-vowels .vform {
-  font-size: 1.9rem;
+  font-size: 1.3rem;
 }
 
 .grid-vowels .small {
@@ -915,4 +920,90 @@ textarea {
 
 .answer.compact {
   font-size: 1.05rem;
+}
+
+/* ── Fix list 2026-12: Thai sizing exceptions, silent letters, toast */
+
+/* The ก tab icon is Thai: halve it so the doubled glyph matches the other icons. */
+.tabbar a .ico.th {
+  font-size: 0.7rem;
+}
+
+/* Doubled Thai needs taller lines: 'normal' takes the line height from the (size-adjusted)
+   Thai font itself, so marks above and below never run into the neighbouring line. */
+.th {
+  line-height: normal;
+}
+
+/* The giant display glyphs stay compact so a whole drill still fits a phone screen. */
+.th.letter.big,
+.th.vform.big,
+.th.word-big {
+  line-height: 1.15;
+}
+
+/* Written but not pronounced (ห นำ, letters under ์): class colour as an outline. */
+.letter.silent {
+  color: transparent;
+  -webkit-text-stroke: 0.035em var(--silent-color, currentColor);
+}
+
+.letter.silent.mid {
+  --silent-color: var(--mid);
+}
+
+.letter.silent.high {
+  --silent-color: var(--high);
+}
+
+.letter.silent.low {
+  --silent-color: var(--low);
+}
+
+.honam-eq {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 1.15rem;
+}
+
+.honam-eq .label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  display: block;
+  text-align: center;
+  font-family: system-ui, sans-serif;
+}
+
+.honam-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.honam-pair > div {
+  background: var(--surface-2);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.icon-btn.muted,
+.btn.muted {
+  opacity: 0.55;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(520px, calc(100% - 32px));
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  font-size: 0.95rem;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 25%);
+  z-index: 30;
 }

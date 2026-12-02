@@ -1,7 +1,9 @@
-import { consonant, CONSONANTS, letterNameRom, spokenName } from '../data/consonants'
+import { consonant, CONSONANTS, HO_NAM_SONORANTS, letterNameRom, spokenName } from '../data/consonants'
+import { WORDS } from '../data/words'
+import { analyzeSpelling } from '../engine/spelling'
 import { FINAL_HINT, SOUND_HINT } from '../data/lessons'
 import { FINAL_LABEL, initialLabel } from '../i18n/fi'
-import { ClassTag, Letter, SpeakButton, ThaiText } from './common'
+import { ClassTag, Letter, RichText, SpeakButton, ThaiText } from './common'
 
 const FREQ_FI = { common: '', rare: 'harvinainen', obsolete: 'vanhentunut – ei käytössä' } as const
 
@@ -10,6 +12,7 @@ export function LetterCard({ char }: { char: string }) {
   const c = consonant(char)
   // High ↔ low paired letters share a sound; showing the twin is the key to the low class.
   const twins = c.cls === 'mid' ? [] : CONSONANTS.filter((x) => x.cls !== c.cls && x.cls !== 'mid' && x.initial === c.initial && x.freq !== 'obsolete')
+  const honam = HO_NAM_SONORANTS.includes(char) ? WORDS.find((w) => w.leader === 'ห' && analyzeSpelling(w.thai).initial === char) : undefined
   return (
     <div className="card letter-card">
       <div className="row" style={{ justifyContent: 'center' }}>
@@ -38,6 +41,17 @@ export function LetterCard({ char }: { char: string }) {
           <div className="h">{c.final ? FINAL_HINT[c.final] : 'ei voi olla lopussa'}</div>
         </div>
       </div>
+      {c.usage && (
+        <p className="small muted">
+          <RichText text={c.usage} />
+        </p>
+      )}
+      {honam && (
+        <div className="small muted">
+          ห นำ: <span className="th letter high silent">ห</span>
+          <Letter char={char} /> → <ThaiText text={honam.thai} /> {honam.rom} ({honam.fi}) – äänetön ห tekee tavusta korkean luokan.
+        </div>
+      )}
       {twins.length > 0 && (
         <div className="small muted">
           Sama äänne, {c.cls === 'high' ? 'matala' : 'korkea'} luokka:{' '}

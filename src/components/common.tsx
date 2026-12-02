@@ -2,7 +2,9 @@ import { consonant, CONSONANT_BY_CHAR } from '../data/consonants'
 import type { ConsonantClass } from '../data/types'
 import { CLASS_FI, CLASS_SHAPE, LOW_KIND_FI } from '../i18n/fi'
 import { href, useRoute } from '../router'
-import { speak, useThaiVoice } from '../speech/speak'
+import { type CharRole, rolesFor } from '../engine/roles'
+import { missingVoiceHelp, speak, useThaiVoice } from '../speech/speak'
+import { hideToast, showToast, useToast } from '../toast'
 
 /**
  * A consonant in its class colour. `hideClass` shows it neutral — only used while a
@@ -13,41 +15,72 @@ export function Letter({ char, hideClass = false, className = '' }: { char: stri
   return <span className={`th letter ${hideClass ? 'hidden-class' : cls} ${className}`}>{char}</span>
 }
 
-/** Thai text where every consonant is coloured by class (vowels and marks stay neutral). */
+/**
+ * Thai text where every consonant is coloured by class. In words the app knows, letters
+ * that are not pronounced (the leading ห of ห นำ, letters under ์) are drawn as class-
+ * coloured outlines, and อ ว ย that belong to the vowel stay neutral like other vowel signs.
+ */
 export function ThaiText({ text, hideClass = false, className = '' }: { text: string; hideClass?: boolean; className?: string }) {
   return (
     <span className={`th ${className}`}>
-      {splitClusters(text).map((part, i) => {
-        const c = CONSONANT_BY_CHAR.get(part[0])
-        return c && !hideClass ? (
-          <span key={i} className={`letter ${c.cls}`}>
-            {part}
-          </span>
+      {text.split(/([^\u0E00-\u0E7F]+)/).map((token, t) =>
+        t % 2 ? (
+          token
         ) : (
-          <span key={i}>{part}</span>
-        )
-      })}
+          <ThaiToken key={t} token={token} hideClass={hideClass} />
+        ),
+      )}
     </span>
   )
 }
 
-/** Mixed Finnish + Thai text: the Thai runs get class colours, the rest stays as is. */
-export function RichText({ text }: { text: string }) {
+function ThaiToken({ token, hideClass }: { token: string; hideClass: boolean }) {
+  const roles = rolesFor(token)
+  const chars = [...token]
+  // Group each base character with the combining marks written on it.
+  const clusters: { text: string; role: CharRole | null }[] = []
+  chars.forEach((ch, i) => {
+    if (COMBINING.test(ch) && clusters.length) clusters[clusters.length - 1].text += ch
+    else clusters.push({ text: ch, role: roles ? roles[i] : null })
+  })
   return (
     <>
-      {text.split(/([฀-๿◌]+)/).map((part, i) => (i % 2 ? <ThaiText key={i} text={part} /> : part))}
+      {clusters.map((c, i) => {
+        const cons = CONSONANT_BY_CHAR.get(c.text[0])
+        if (!cons || hideClass || c.role === 'vowel') return <span key={i}>{c.text}</span>
+        return (
+          <span key={i} className={`letter ${cons.cls}${c.role === 'silent' ? ' silent' : ''}`} title={c.role === 'silent' ? 'äänetön' : undefined}>
+            {c.text}
+          </span>
+        )
+      })}
     </>
   )
 }
 
-/** Keeps each consonant together with the combining marks written on it. */
-function splitClusters(text: string): string[] {
-  const parts: string[] = []
-  for (const ch of text) {
-    if (/[ัิ-ฺ็-๎]/.test(ch) && parts.length) parts[parts.length - 1] += ch
-    else parts.push(ch)
-  }
-  return parts
+/** Thai marks that sit on the preceding letter (vowel signs above/below, tone marks, ์). */
+const COMBINING = /[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/
+
+/**
+ * Mixed Finnish + Thai text: the Thai runs get class colours, the rest stays as is.
+ * "[\u0E2D]" marks a letter that is part of a vowel there: shown in Thai, but neutral.
+ */
+export function RichText({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/\[([\u0E00-\u0E7F]+)\]/).map((chunk, j) =>
+        j % 2 ? (
+          <span key={j} className="th">
+            {chunk}
+          </span>
+        ) : (
+          chunk
+            .split(/([\u0E00-\u0E7F\u25CC]+(?:[ \u00B7][\u0E00-\u0E7F\u25CC]+)*)/)
+            .map((part, i) => (i % 2 ? <ThaiText key={`${j}-${i}`} text={part} /> : part))
+        ),
+      )}
+    </>
+  )
 }
 
 export function ClassTag({ cls, letter }: { cls: ConsonantClass; letter?: string }) {
@@ -61,7 +94,10 @@ export function ClassTag({ cls, letter }: { cls: ConsonantClass; letter?: string
   )
 }
 
-/** Hidden when the device has no Thai voice. `showLabel` renders a wider button with text. */
+/**
+ * Plays `text` with the device's Thai voice. Without one it shows 🔇 and, when tapped,
+ * explains how to get a Thai voice instead of staying silently hidden.
+ */
 export function SpeakButton({
   text,
   label = 'Kuuntele',
@@ -74,19 +110,32 @@ export function SpeakButton({
   onSpeak?: () => void
 }) {
   const voice = useThaiVoice()
-  if (!voice) return null
   const click = () => {
+    if (!voice) return showToast(missingVoiceHelp())
     speak(text, voice)
     onSpeak?.()
   }
+  const icon = voice ? '🔊' : '🔇'
+  const title = voice ? label : 'Thai-ääni puuttuu'
   return showLabel ? (
-    <button type="button" className="btn ghost" onClick={click}>
-      🔊 {label}
+    <button type="button" className={`btn ghost ${voice ? '' : 'muted'}`} onClick={click}>
+      {icon} {voice ? label : 'Ei thai-ääntä'}
     </button>
   ) : (
-    <button type="button" className="icon-btn" aria-label={label} title={label} onClick={click}>
-      🔊
+    <button type="button" className={`icon-btn ${voice ? '' : 'muted'}`} aria-label={title} title={title} onClick={click}>
+      {icon}
     </button>
+  )
+}
+
+/** The current toast message, if any. */
+export function Toast() {
+  const message = useToast()
+  if (!message) return null
+  return (
+    <div className="toast" role="status" onClick={hideToast}>
+      {message}
+    </div>
   )
 }
 
@@ -106,7 +155,7 @@ export function TabBar() {
       <nav>
         {TABS.map((t) => (
           <a key={t.path} href={href(t.path)} aria-current={current === t.path ? 'page' : undefined}>
-            <span className="ico th" aria-hidden>
+            <span className={`ico ${/[\u0E00-\u0E7F]/.test(t.ico) ? 'th' : ''}`} aria-hidden>
               {t.ico}
             </span>
             {t.label}

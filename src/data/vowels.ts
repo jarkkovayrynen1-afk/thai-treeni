@@ -24,6 +24,10 @@ export interface Vowel {
   examples: string[]
   /** Words from the word list written with `withFinal`. */
   finalExamples?: string[]
+  /** Explains a letter (อ, ว, ย) that is part of the vowel, not a consonant. */
+  part?: string
+  /** The same for the before-a-final form. */
+  finalPart?: string
 }
 
 type Spec = Omit<Vowel, 'len' | 'pair'>
@@ -33,6 +37,10 @@ const pair = (short: Spec, long: Spec): Vowel[] => [
   { ...long, len: 'long', pair: short.id },
 ]
 
+const O_PART = '[อ] on tässä osa vokaalia eikä konsonantti อ อ่าง – sitä ei lausuta erikseen.'
+const W_PART = '[ว] on tässä osa vokaalia eikä w-äänne.'
+const Y_PART = '[ย] on tässä osa vokaalia eikä y-äänne.'
+
 export const VOWELS: Vowel[] = [
   ...pair(
     { id: 'a', form: '◌ะ', withFinal: '◌ั◌', rom: 'a', kind: 'basic', examples: ['จะ', 'นะ', 'คะ'], finalExamples: ['จับ', 'รัก', 'วัน'] },
@@ -40,17 +48,27 @@ export const VOWELS: Vowel[] = [
   ),
   ...pair({ id: 'i', form: '◌ิ', rom: 'i', kind: 'basic', examples: ['กิน', 'คิด', 'ผิด'] }, { id: 'ii', form: '◌ี', rom: 'ii', kind: 'basic', examples: ['ดี', 'ปี', 'มีด'] }),
   ...pair(
-    { id: 'ʉ', form: '◌ึ', rom: 'ʉ', kind: 'basic', note: 'kuin i, mutta huulet levällään ja kieli taaempana', examples: ['ขึ้น', 'หนึ่ง'] },
-    { id: 'ʉʉ', form: '◌ือ', withFinal: '◌ื◌', rom: 'ʉʉ', kind: 'basic', examples: ['มือ', 'ชื่อ', 'ซื้อ'], finalExamples: ['ดื่ม', 'พืช'] },
+    { id: 'ʉ', form: '◌ึ', rom: 'ʉ', kind: 'basic', note: 'kuin i, mutta huulet levällään ja kieli taaempana', examples: ['ดึก', 'ขึ้น'] },
+    {
+      id: 'ʉʉ',
+      form: '◌ือ',
+      withFinal: '◌ื◌',
+      rom: 'ʉʉ',
+      kind: 'basic',
+      examples: ['มือ', 'คือ', 'ถือ'],
+      finalExamples: ['ลืม', 'ยืน', 'พืช'],
+      part: `${O_PART} Kun perään tulee loppukonsonantti, [อ] jää pois: มือ mutta ลืม.`,
+      finalPart: 'Loppukonsonantin kanssa vokaalin [อ] jää pois – jäljelle jää vain ◌ื.',
+    },
   ),
-  ...pair({ id: 'u', form: '◌ุ', rom: 'u', kind: 'basic', examples: ['ทุก', 'สุข', 'กุ้ง'] }, { id: 'uu', form: '◌ู', rom: 'uu', kind: 'basic', examples: ['ดู', 'ครู', 'ลูก'] }),
+  ...pair({ id: 'u', form: '◌ุ', rom: 'u', kind: 'basic', examples: ['ทุก', 'สุข', 'คุณ'] }, { id: 'uu', form: '◌ู', rom: 'uu', kind: 'basic', examples: ['ดู', 'ครู', 'ลูก'] }),
   ...pair(
     { id: 'e', form: 'เ◌ะ', withFinal: 'เ◌็◌', rom: 'e', kind: 'basic', examples: [], finalExamples: ['เด็ก', 'เจ็ด', 'เล็ก'] },
     { id: 'ee', form: 'เ◌', rom: 'ee', kind: 'basic', examples: ['เลข', 'เพศ', 'เทพ'] },
   ),
   ...pair(
     { id: 'ɛ', form: 'แ◌ะ', withFinal: 'แ◌็◌', rom: 'ɛ', kind: 'basic', note: 'kuin suomen ä', examples: ['แพะ'] },
-    { id: 'ɛɛ', form: 'แ◌', rom: 'ɛɛ', kind: 'basic', note: 'kuin suomen ää', examples: ['แม่', 'แมว', 'แปด'] },
+    { id: 'ɛɛ', form: 'แ◌', rom: 'ɛɛ', kind: 'basic', note: 'kuin suomen ää', examples: ['แมว', 'แปด', 'แม่'] },
   ),
   ...pair(
     { id: 'o', form: 'โ◌ะ', withFinal: '◌◌', rom: 'o', kind: 'basic', note: 'loppukonsonantin kanssa vokaalimerkki jää pois kokonaan', examples: ['โต๊ะ'], finalExamples: ['คน', 'นก', 'รถ'] },
@@ -58,22 +76,32 @@ export const VOWELS: Vowel[] = [
   ),
   ...pair(
     { id: 'ɔ', form: 'เ◌าะ', rom: 'ɔ', kind: 'basic', note: 'avoin o, kuin englannin ”law” lyhyesti', examples: ['เกาะ', 'เพราะ', 'เงาะ'] },
-    { id: 'ɔɔ', form: '◌อ', withFinal: '◌อ◌', rom: 'ɔɔ', kind: 'basic', note: 'avoin pitkä o', examples: ['ขอ', 'พ่อ', 'หมอ'], finalExamples: ['นอน', 'บอก', 'ชอบ'] },
+    { id: 'ɔɔ', form: '◌อ', withFinal: '◌อ◌', rom: 'ɔɔ', kind: 'basic', note: 'avoin pitkä o', examples: ['ขอ', 'พอ', 'คอ'], finalExamples: ['นอน', 'บอก', 'ชอบ'], part: O_PART, finalPart: `${O_PART} Se pysyy mukana myös loppukonsonantin kanssa.` },
   ),
   ...pair(
-    { id: 'ə', form: 'เ◌อะ', rom: 'ə', kind: 'basic', note: 'kuin ö, mutta huulet levällään', examples: [] },
-    { id: 'əə', form: 'เ◌อ', withFinal: 'เ◌ิ◌', rom: 'əə', kind: 'basic', note: 'ย:n edellä muoto on เ◌ย (เลย)', examples: ['เธอ'], finalExamples: ['เดิน', 'เปิด', 'เชิญ'] },
+    { id: 'ə', form: 'เ◌อะ', rom: 'ə', kind: 'basic', note: 'kuin ö, mutta huulet levällään', examples: [], part: O_PART },
+    { id: 'əə', form: 'เ◌อ', withFinal: 'เ◌ิ◌', rom: 'əə', kind: 'basic', note: 'ย:n edellä muoto on เ◌ย (เลย)', examples: ['เธอ', 'เจอ'], finalExamples: ['เดิน', 'เปิด', 'เชิญ'], part: `${O_PART} Loppukonsonantin kanssa muoto on เ◌ิ◌ (เดิน).` },
   ),
-  ...pair({ id: 'ia', form: 'เ◌ียะ', rom: 'ia', kind: 'diphthong', examples: [] }, { id: 'iia', form: 'เ◌ีย', rom: 'iia', kind: 'diphthong', examples: ['เลี้ยง', 'เที่ยว', 'เดี๋ยว'] }),
-  ...pair({ id: 'ʉa', form: 'เ◌ือะ', rom: 'ʉa', kind: 'diphthong', examples: [] }, { id: 'ʉʉa', form: 'เ◌ือ', rom: 'ʉʉa', kind: 'diphthong', examples: ['เสือ', 'เมือง', 'เลือด'] }),
+  ...pair({ id: 'ia', form: 'เ◌ียะ', rom: 'ia', kind: 'diphthong', examples: [], part: Y_PART }, { id: 'iia', form: 'เ◌ีย', rom: 'iia', kind: 'diphthong', examples: ['เรียน', 'เปียก', 'เมีย'], part: Y_PART }),
+  ...pair({ id: 'ʉa', form: 'เ◌ือะ', rom: 'ʉa', kind: 'diphthong', examples: [], part: O_PART }, { id: 'ʉʉa', form: 'เ◌ือ', rom: 'ʉʉa', kind: 'diphthong', examples: ['เสือ', 'เมือง', 'เลือด'], part: `${O_PART} Se pysyy mukana myös loppukonsonantin kanssa (เมือง).` }),
   ...pair(
-    { id: 'ua', form: '◌ัวะ', rom: 'ua', kind: 'diphthong', examples: [] },
-    { id: 'uua', form: '◌ัว', withFinal: '◌ว◌', rom: 'uua', kind: 'diphthong', examples: ['ตัว', 'หัว', 'ถั่ว'], finalExamples: ['สวย', 'ด้วย', 'อ้วน'] },
+    { id: 'ua', form: '◌ัวะ', rom: 'ua', kind: 'diphthong', examples: [], part: W_PART },
+    {
+      id: 'uua',
+      form: '◌ัว',
+      withFinal: '◌ว◌',
+      rom: 'uua',
+      kind: 'diphthong',
+      examples: ['ตัว', 'หัว', 'ครัว'],
+      finalExamples: ['สวย', 'สวน', 'ขวด'],
+      part: W_PART,
+      finalPart: `${W_PART} Loppukonsonantin kanssa ◌ั jää pois: สวน = s + uua + n.`,
+    },
   ),
-  { id: 'am', form: '◌ำ', rom: 'am', len: 'short', kind: 'special', note: 'päättyy m-ääneen, siksi tavu on aina elävä', examples: ['ดำ', 'ทำ', 'คำ'] },
-  { id: 'ai-malai', form: 'ไ◌', rom: 'ai', len: 'short', kind: 'special', note: 'ไม้มลาย – tavallisin tapa kirjoittaa ai', examples: ['ไป', 'ไฟ', 'ไก่'] },
+  { id: 'am', form: '◌ำ', rom: 'am', len: 'short', kind: 'special', note: 'päättyy m-ääneen, siksi tavu on aina elävä. Kirjoitettuna lyhyt – muutamassa sanassa (น้ำ) ääntyy pitkänä.', examples: ['ดำ', 'ทำ', 'คำ'] },
+  { id: 'ai-malai', form: 'ไ◌', rom: 'ai', len: 'short', kind: 'special', note: 'ไม้มลาย – tavallisin tapa kirjoittaa ai. Kirjoitettuna lyhyt – muutamassa sanassa (ได้, ไม้) ääntyy pitkänä.', examples: ['ไป', 'ไฟ', 'ไกล'] },
   { id: 'ai-muan', form: 'ใ◌', rom: 'ai', len: 'short', kind: 'special', note: 'ไม้ม้วน – sama äänne, vain noin 20 sanassa', examples: ['ใจ', 'ใน', 'ใคร'] },
-  { id: 'ao', form: 'เ◌า', rom: 'ao', len: 'short', kind: 'special', note: 'päättyy o-liukuun, siksi tavu on aina elävä', examples: ['เอา', 'เรา', 'เก่า'] },
+  { id: 'ao', form: 'เ◌า', rom: 'ao', len: 'short', kind: 'special', note: 'päättyy o-liukuun, siksi tavu on aina elävä', examples: ['เอา', 'เรา', 'เสา'] },
 ]
 
 export const VOWEL_BY_ID: ReadonlyMap<string, Vowel> = new Map(VOWELS.map((v) => [v.id, v]))
@@ -88,12 +116,24 @@ export interface VowelForm {
   examples: string[]
   /** The invisible o (คน) has nothing to show, so it is taught but not drilled. */
   drillable: boolean
+  /** Explains a letter in the form that is part of the vowel, not a consonant. */
+  part?: string
 }
 
 export const VOWEL_FORMS: VowelForm[] = VOWELS.flatMap((v) => [
-  { id: v.id, vowel: v, text: v.form, withFinal: false, examples: v.examples, drillable: true },
+  { id: v.id, vowel: v, text: v.form, withFinal: false, examples: v.examples, drillable: true, part: v.part },
   ...(v.withFinal
-    ? [{ id: `${v.id}+`, vowel: v, text: v.withFinal, withFinal: true, examples: v.finalExamples ?? [], drillable: v.withFinal !== SLOT + SLOT }]
+    ? [
+        {
+          id: `${v.id}+`,
+          vowel: v,
+          text: v.withFinal,
+          withFinal: true,
+          examples: v.finalExamples ?? [],
+          drillable: v.withFinal !== SLOT + SLOT,
+          part: v.finalPart,
+        },
+      ]
     : []),
 ])
 
@@ -105,5 +145,5 @@ export function vowelForm(id: string): VowelForm {
   return f
 }
 
-/** Something speech synthesis can read: the base form written on the silent อ. */
-export const speakableVowel = (v: Vowel): string => v.form.replaceAll(SLOT, 'อ')
+/** Something speech synthesis can read: the base form written on the silent อ (ใ◌ → ไอ, same sound). */
+export const speakableVowel = (v: Vowel): string => (v.id === 'ai-muan' ? 'ไอ' : v.form.replaceAll(SLOT, 'อ'))

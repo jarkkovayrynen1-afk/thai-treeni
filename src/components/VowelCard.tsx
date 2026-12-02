@@ -12,22 +12,29 @@ export function LengthTag({ form }: { form: VowelForm }) {
   return <span className={`len-tag ${form.vowel.len}`}>{LEN_FI[form.vowel.len]}</span>
 }
 
-/** Example words for a form: Thai (consonants in class colour), romanization, meaning. */
+const TONE_MARK = /[\u0E48-\u0E4B]/
+
+/** Example words for a form: Thai (consonants in class colour), 🔊, romanization, meaning. */
 export function VowelExamples({ form, limit = 3 }: { form: VowelForm; limit?: number }) {
   if (!form.examples.length) return <span className="small muted">Harvinainen – ei esimerkkiä sanalistassa.</span>
+  const shown = form.examples.slice(0, limit)
   return (
     <span className="examples">
-      {form.examples.slice(0, limit).map((t) => {
+      {shown.map((t) => {
         const w = wordOf(t)
         return (
           <span key={t} className="example">
             <ThaiText text={t} className="ex-thai" />
+            <SpeakButton text={t} label={`Kuuntele ${w.rom}`} />
             <span className="small muted">
               {w.rom} · {w.fi}
             </span>
           </span>
         )
       })}
+      {shown.some((t) => TONE_MARK.test(t)) && (
+        <span className="small muted">Pienet merkit ◌่ ◌้ ◌๊ ◌๋ kirjaimen yllä ovat toonimerkkejä – ne opetellaan myöhemmin.</span>
+      )}
     </span>
   )
 }
@@ -53,6 +60,11 @@ export function VowelCard({ id }: { id: string }) {
       {f.withFinal && !isSilentO && (
         <p className="small muted">
           Sama äänne kuin <VowelFormText id={v.id} />, mutta tällä muodolla, kun perään tulee loppukonsonantti.
+        </p>
+      )}
+      {f.part && (
+        <p className="small">
+          <RichText text={f.part} />
         </p>
       )}
       {v.note && (
