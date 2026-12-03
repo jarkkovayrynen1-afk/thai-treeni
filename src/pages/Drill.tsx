@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from 'react'
-import { BackLink, ClassTag, Letter, SpeakButton, ThaiText } from '../components/common'
+import { BackLink, ClassTag, Letter, SpeakButton, ThaiText, ToneMarkNote } from '../components/common'
 import { LengthTag, VowelExamples, VowelFormText } from '../components/VowelCard'
 import { consonant, CONSONANTS, spokenName } from '../data/consonants'
 import { FINAL_HINT, MNEMONIC, SOUND_HINT } from '../data/lessons'
@@ -42,6 +42,17 @@ function speechFor(q: Question): string {
     default:
       return spokenName(consonant(q.letter))
   }
+}
+
+/**
+ * Consonant-question feedback shows the letter's name word (and the mnemonic for class
+ * questions); those may carry tone marks. Vowel examples and live/dead explanations
+ * explain marks themselves.
+ */
+function thaiInExplanation(q: Question): string[] {
+  if (q.kind !== 'class' && q.kind !== 'initial' && q.kind !== 'final') return []
+  const c = consonant(q.letter)
+  return q.kind === 'class' && c.cls !== 'low' ? [c.name, MNEMONIC[c.cls].thai] : [c.name]
 }
 
 /** Listening before answering gives the answer away, except in sound questions. */
@@ -203,6 +214,7 @@ export function Drill({ drill, mode, poolSpec }: { drill: DrillParam; mode: 'cal
           <div className="explain">
             <Explanation q={q} />
           </div>
+          <ToneMarkNote texts={thaiInExplanation(q)} compact />
         </div>
       )}
 

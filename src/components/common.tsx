@@ -83,6 +83,29 @@ export function RichText({ text }: { text: string }) {
   )
 }
 
+const TONE_MARK_NAME: Record<string, string> = { '่': 'ไม้เอก', '้': 'ไม้โท', '๊': 'ไม้ตรี', '๋': 'ไม้จัตวา' }
+
+/**
+ * Explains any tone marks in the Thai shown nearby, so a beginner never meets ◌่ ◌้
+ * without knowing what they are. Renders nothing when there are none.
+ */
+export function ToneMarkNote({ texts, compact = false }: { texts: string[]; compact?: boolean }) {
+  const marks = [...new Set(texts.join('').match(/[่-๋]/g) ?? [])]
+  if (!marks.length) return null
+  const shown = marks.map((m) => `◌${m}`).join(' ')
+  const names = marks.map((m) => TONE_MARK_NAME[m]).join(', ')
+  return (
+    <span className="small muted tone-note">
+      <span className="th">{shown}</span>{' '}
+      {compact
+        ? `= toonimerkki (${names}) – opetellaan myöhemmin.`
+        : marks.length === 1
+          ? `kirjaimen yllä on toonimerkki (${names}). Se kertoo, millä toonilla tavu lausutaan – toonimerkit opetellaan myöhemmin.`
+          : `kirjainten yllä ovat toonimerkkejä (${names}). Ne kertovat, millä toonilla tavu lausutaan – toonimerkit opetellaan myöhemmin.`}
+    </span>
+  )
+}
+
 export function ClassTag({ cls, letter }: { cls: ConsonantClass; letter?: string }) {
   const kind = letter ? consonant(letter).lowKind : undefined
   return (

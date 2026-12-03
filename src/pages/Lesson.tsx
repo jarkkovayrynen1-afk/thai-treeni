@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { BackLink, ClassTag, Letter, RichText, SpeakButton, ThaiText } from '../components/common'
+import { BackLink, ClassTag, Letter, RichText, SpeakButton, ThaiText, ToneMarkNote } from '../components/common'
 import { FAMILY_SLUG } from '../useFamily'
 import { LetterCard } from '../components/LetterCard'
 import { VowelCard, VowelFormText } from '../components/VowelCard'
@@ -179,6 +179,7 @@ function ConsonantLesson({ lesson }: { lesson: AnyLesson }) {
               <div className="mnemonic" style={{ borderColor: `var(--${l.cls})` }}>
                 <ThaiText text={mnemonic.thai} className="mn-thai" />
                 <div className="small muted">{mnemonic.fi}</div>
+                <ToneMarkNote texts={[mnemonic.thai]} compact />
               </div>
             )}
           </div>,

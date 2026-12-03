@@ -1,4 +1,4 @@
-import { ClassTag, ThaiText } from '../components/common'
+import { ClassTag, ThaiText, ToneMarkNote } from '../components/common'
 import { LessonItems } from '../components/LessonItems'
 import { FamilyTabs } from '../components/FamilyTabs'
 import { useFamily } from '../useFamily'
@@ -65,6 +65,7 @@ export function Lessons() {
                 <div className="mnemonic" style={{ borderColor: `var(--${g.cls})` }}>
                   <ThaiText text={MNEMONIC[g.cls].thai} className="mn-thai" />
                   <div className="small muted">{MNEMONIC[g.cls].fi}</div>
+                  <ToneMarkNote texts={[MNEMONIC[g.cls].thai]} compact />
                 </div>
               )}
               {LESSONS.filter((l) => l.cls === g.cls && l.lowKind === g.kind).map((l) => (

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Letter, ThaiText } from '../components/common'
+import { Letter, ThaiText, ToneMarkNote } from '../components/common'
 import { FamilyTabs } from '../components/FamilyTabs'
 import { useFamily } from '../useFamily'
 import { VowelFormText } from '../components/VowelCard'
@@ -124,6 +124,9 @@ function PoolPreview({ family, pool }: { family: Family; pool: string[] }) {
     <div style={{ fontSize: '1.3rem', lineHeight: 1.6 }}>
       <ThaiText text={pool.slice(0, 12).join(' · ')} />
       {pool.length > 12 && <span className="muted"> …</span>}
+      <div>
+        <ToneMarkNote texts={pool.slice(0, 12)} compact />
+      </div>
     </div>
   )
 }

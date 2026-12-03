@@ -3,7 +3,7 @@ import { WORDS } from '../data/words'
 import { analyzeSpelling } from '../engine/spelling'
 import { FINAL_HINT, SOUND_HINT } from '../data/lessons'
 import { FINAL_LABEL, initialLabel } from '../i18n/fi'
-import { ClassTag, Letter, RichText, SpeakButton, ThaiText } from './common'
+import { ClassTag, Letter, RichText, SpeakButton, ThaiText, ToneMarkNote } from './common'
 
 const FREQ_FI = { common: '', rare: 'harvinainen', obsolete: 'vanhentunut – ei käytössä' } as const
 
@@ -28,6 +28,7 @@ export function LetterCard({ char }: { char: string }) {
         <div className="muted">
           {letterNameRom(c)} · ”{c.nameFi}”
         </div>
+        <ToneMarkNote texts={[c.name, c.usage ?? '']} />
       </div>
       <div className="facts">
         <div className="fact">

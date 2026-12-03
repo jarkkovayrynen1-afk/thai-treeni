@@ -1,7 +1,7 @@
 import { VOWEL_BY_ID, speakableVowel, vowelForm, type VowelForm } from '../data/vowels'
 import { LEN_FI } from '../i18n/fi'
 import { wordOf } from '../drills/questions'
-import { RichText, SpeakButton, ThaiText } from './common'
+import { RichText, SpeakButton, ThaiText, ToneMarkNote } from './common'
 
 /** A vowel shape with ◌ marking the consonant slot. */
 export function VowelFormText({ id, className = '' }: { id: string; className?: string }) {
@@ -11,8 +11,6 @@ export function VowelFormText({ id, className = '' }: { id: string; className?: 
 export function LengthTag({ form }: { form: VowelForm }) {
   return <span className={`len-tag ${form.vowel.len}`}>{LEN_FI[form.vowel.len]}</span>
 }
-
-const TONE_MARK = /[\u0E48-\u0E4B]/
 
 /** Example words for a form: Thai (consonants in class colour), 🔊, romanization, meaning. */
 export function VowelExamples({ form, limit = 3 }: { form: VowelForm; limit?: number }) {
@@ -32,9 +30,7 @@ export function VowelExamples({ form, limit = 3 }: { form: VowelForm; limit?: nu
           </span>
         )
       })}
-      {shown.some((t) => TONE_MARK.test(t)) && (
-        <span className="small muted">Pienet merkit ◌่ ◌้ ◌๊ ◌๋ kirjaimen yllä ovat toonimerkkejä – ne opetellaan myöhemmin.</span>
-      )}
+      <ToneMarkNote texts={shown} />
     </span>
   )
 }
