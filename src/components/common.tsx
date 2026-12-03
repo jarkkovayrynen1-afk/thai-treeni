@@ -94,14 +94,15 @@ export function ToneMarkNote({ texts, compact = false }: { texts: string[]; comp
   if (!marks.length) return null
   const shown = marks.map((m) => `◌${m}`).join(' ')
   const names = marks.map((m) => TONE_MARK_NAME[m]).join(', ')
+  // RichText keeps every Thai bit (◌่, ไม้เอก) inside .th, which gives it room to breathe.
+  const text = compact
+    ? `${shown} = toonimerkki (${names}) – opetellaan myöhemmin.`
+    : marks.length === 1
+      ? `${shown} kirjaimen yllä on toonimerkki (${names}). Se kertoo, millä toonilla tavu lausutaan – toonimerkit opetellaan myöhemmin.`
+      : `${shown} kirjainten yllä ovat toonimerkkejä (${names}). Ne kertovat, millä toonilla tavu lausutaan – toonimerkit opetellaan myöhemmin.`
   return (
     <span className="small muted tone-note">
-      <span className="th">{shown}</span>{' '}
-      {compact
-        ? `= toonimerkki (${names}) – opetellaan myöhemmin.`
-        : marks.length === 1
-          ? `kirjaimen yllä on toonimerkki (${names}). Se kertoo, millä toonilla tavu lausutaan – toonimerkit opetellaan myöhemmin.`
-          : `kirjainten yllä ovat toonimerkkejä (${names}). Ne kertovat, millä toonilla tavu lausutaan – toonimerkit opetellaan myöhemmin.`}
+      <RichText text={text} />
     </span>
   )
 }

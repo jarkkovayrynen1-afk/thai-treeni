@@ -257,7 +257,9 @@ function LiveDeadLesson({ lesson }: { lesson: AnyLesson }) {
         o-ääneen – siksi tavu on elävä.
       </p>
       {examples(['ดำ', 'ใจ', 'เอา'])}
-      <p className="small muted">Toonimerkki (่ ้ ๊ ๋) ei vaikuta siihen, onko tavu elävä vai kuollut.</p>
+      <p className="small muted">
+        <RichText text="Toonimerkki (◌่ ◌้ ◌๊ ◌๋) ei vaikuta siihen, onko tavu elävä vai kuollut." />
+      </p>
     </div>,
     <div key="finals" className="card stack">
       <h2>Loppukonsonanttien kahdeksan ryhmää</h2>

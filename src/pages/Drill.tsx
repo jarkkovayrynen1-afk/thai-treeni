@@ -199,7 +199,7 @@ export function Drill({ drill, mode, poolSpec }: { drill: DrillParam; mode: 'cal
         </div>
       )}
 
-      <div className={`prompt ${phase === 'feedback' ? (correct ? 'flash-ok' : 'flash-bad') : ''}`}>
+      <div className={`prompt ${phase === 'feedback' ? `answered ${correct ? 'flash-ok' : 'flash-bad'}` : ''}`}>
         <PromptItem q={q} hideClass={q.kind === 'class' && !showClass} />
         <div className="ask">{ASK[q.kind]}</div>
         <SpeakButton text={speechFor(q)} showLabel label={hintable ? 'Kuuntele (vihje)' : 'Kuuntele'} onSpeak={() => hintable && setHinted(true)} />
@@ -303,7 +303,7 @@ function Answers({
     case 'class': {
       const right = consonant(q.letter).cls
       return (
-        <div className="answers">
+        <div className={`answers ${locked ? 'locked' : ''}`}>
           {CLASS_BUTTONS.map((c) => (
             <button key={c} type="button" className={`answer class-btn ${c} ${state(c, c === right)}`} disabled={locked} onClick={() => submit(c)}>
               {CLASS_SHAPE[c]} {capitalize(CLASS_FI[c])}

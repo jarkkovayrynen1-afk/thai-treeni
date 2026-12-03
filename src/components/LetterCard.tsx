@@ -49,7 +49,7 @@ export function LetterCard({ char }: { char: string }) {
       )}
       {honam && (
         <div className="small muted">
-          ห นำ: <span className="th letter high silent">ห</span>
+          <RichText text="ห นำ:" /> <span className="th letter high silent">ห</span>
           <Letter char={char} /> → <ThaiText text={honam.thai} /> {honam.rom} ({honam.fi}) – äänetön ห tekee tavusta korkean luokan.
         </div>
       )}

@@ -1,14 +1,11 @@
 /* Sarabun (looped, textbook-style letters) only for Thai code points; Latin uses the system font.
-   size-adjust is THE Thai text size: every Thai glyph in the app is drawn at 2× the
-   surrounding font size, so Thai is never smaller than the Finnish around it. The few
-   giant display glyphs below use halved rem sizes so they grow less and still fit a phone. */
+   The Thai text size is set once, on .th (see the end of this file). */
 @font-face {
   font-family: 'ThaiLooped';
   font-weight: 400;
   font-display: swap;
   src: url('./assets/fonts/sarabun-thai-400-normal.woff2') format('woff2');
   unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC;
-  size-adjust: 200%;
 }
 @font-face {
   font-family: 'ThaiLooped';
@@ -16,7 +13,6 @@
   font-display: swap;
   src: url('./assets/fonts/sarabun-thai-600-normal.woff2') format('woff2');
   unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC;
-  size-adjust: 200%;
 }
 
 :root {
@@ -407,7 +403,7 @@ p {
 }
 
 .mnemonic .mn-thai {
-  font-size: 1.35rem;
+  font-size: 2.7rem;
 }
 
 /* ── Letter card */
@@ -422,11 +418,11 @@ p {
 }
 
 .letter-card .big {
-  font-size: 4.5rem;
+  font-size: 8rem;
 }
 
 .letter-card .name {
-  font-size: 1.6rem;
+  font-size: 3.2rem;
 }
 
 .facts {
@@ -525,7 +521,7 @@ p {
 }
 
 .prompt .big {
-  font-size: 5rem;
+  font-size: 9rem;
 }
 
 .prompt .sound {
@@ -612,6 +608,9 @@ p {
 .answer.class-btn.wrong {
   outline: 4px solid var(--ok);
   outline-offset: 2px;
+  /* Keep the label readable on the class colour (the generic right/wrong text colours
+     are green/red, which vanish on a teal or orange button). */
+  color: var(--on-class);
 }
 
 .answer.class-btn.wrong {
@@ -818,7 +817,7 @@ textarea {
 
 .letter-card .vform.big,
 .prompt .vform.big {
-  font-size: 3.25rem;
+  font-size: 6rem;
 }
 
 .vowel-rom {
@@ -852,12 +851,12 @@ textarea {
   flex-wrap: wrap;
 }
 
-.ex-thai {
-  font-size: 1.6rem;
+.th.ex-thai {
+  font-size: 3.2rem;
 }
 
 .prompt .word-big {
-  font-size: 3rem;
+  font-size: 5.5rem;
   line-height: 1.3;
 }
 
@@ -885,7 +884,7 @@ textarea {
 }
 
 .grid-vowels .vform {
-  font-size: 1.3rem;
+  font-size: 2.6rem;
 }
 
 .grid-vowels .small {
@@ -926,26 +925,38 @@ textarea {
 
 /* The ก tab icon is Thai: halve it so the doubled glyph matches the other icons. */
 .tabbar a .ico.th {
-  font-size: 0.7rem;
+  font-size: 1.4rem;
 }
 
-/* Doubled Thai needs taller lines: 'normal' takes the line height from the (size-adjusted)
-   Thai font itself, so marks above and below never run into the neighbouring line. */
+/* THE Thai text size: every piece of Thai (always rendered inside .th) is twice the size
+   of the text around it, so Thai is never smaller than the Finnish next to it. A real
+   font-size (not size-adjust) makes the browser size the line to the glyphs, so tall
+   letters and stacked marks never run into the neighbouring line. */
 .th {
-  line-height: normal;
+  font-size: 2em;
+  /* Thai ink spans about 1.4 em (ไ ใ โ plus stacked marks like ้); 1.6 leaves a gap. */
+  line-height: 1.6;
 }
 
-/* The giant display glyphs stay compact so a whole drill still fits a phone screen. */
+/* Giant display glyphs: a tighter line so a drill fits a phone, still taller than the ink. */
 .th.letter.big,
 .th.vform.big,
 .th.word-big {
-  line-height: 1.15;
+  line-height: 1.4;
 }
+
+.th .th {
+  font-size: 1em;
+}
+
+/* Rules that size a Thai element directly (.letter-card .big, .th.ex-thai, …) give its final
+   size and outrank .th. None of them fixes the line height: tall letters (โ ใ ไ) and
+   stacked marks (๊ ้) need the font's own line height or they spill over the text above. */
 
 /* Written but not pronounced (ห นำ, letters under ์): class colour as an outline. */
 .letter.silent {
   color: transparent;
-  -webkit-text-stroke: 0.035em var(--silent-color, currentColor);
+  -webkit-text-stroke: 0.03em var(--silent-color, currentColor);
 }
 
 .letter.silent.mid {
@@ -1006,4 +1017,29 @@ textarea {
   font-size: 0.95rem;
   box-shadow: 0 6px 24px rgb(0 0 0 / 25%);
   z-index: 30;
+}
+
+/* After answering, the question shrinks so the explanation and Jatka fit one phone screen. */
+.prompt.answered {
+  min-height: 0;
+}
+
+.prompt.answered .th.big {
+  font-size: 4rem;
+}
+
+.answers.locked .answer.class-btn {
+  min-height: 48px;
+}
+
+.prompt.answered .th.vform.big {
+  font-size: 3.5rem;
+}
+
+.prompt.answered .th.word-big {
+  font-size: 3.5rem;
+}
+
+.prompt.answered .sound {
+  font-size: 2.5rem;
 }
