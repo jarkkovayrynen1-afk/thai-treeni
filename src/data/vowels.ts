@@ -37,7 +37,7 @@ const pair = (short: Spec, long: Spec): Vowel[] => [
   { ...long, len: 'long', pair: short.id },
 ]
 
-const O_PART = '[อ] on tässä osa vokaalia eikä konsonantti อ อ่าง – sitä ei lausuta erikseen.'
+const O_PART = '[อ] on tässä osa vokaalia eikä konsonantti อ (ɔɔ àang) – sitä ei lausuta erikseen.'
 const W_PART = '[ว] on tässä osa vokaalia eikä w-äänne.'
 const Y_PART = '[ย] on tässä osa vokaalia eikä y-äänne.'
 
@@ -57,7 +57,7 @@ export const VOWELS: Vowel[] = [
       kind: 'basic',
       examples: ['มือ', 'คือ', 'ถือ'],
       finalExamples: ['ลืม', 'ยืน', 'พืช'],
-      part: `${O_PART} Kun perään tulee loppukonsonantti, [อ] jää pois: มือ mutta ลืม.`,
+      part: `${O_PART} Kun perään tulee loppukonsonantti, [อ] jää pois: มือ mʉʉ mutta ลืม lʉʉm.`,
       finalPart: 'Loppukonsonantin kanssa vokaalin [อ] jää pois – jäljelle jää vain ◌ื.',
     },
   ),
@@ -80,10 +80,10 @@ export const VOWELS: Vowel[] = [
   ),
   ...pair(
     { id: 'ə', form: 'เ◌อะ', rom: 'ə', kind: 'basic', note: 'kuin ö, mutta huulet levällään', examples: [], part: O_PART },
-    { id: 'əə', form: 'เ◌อ', withFinal: 'เ◌ิ◌', rom: 'əə', kind: 'basic', note: 'ย:n edellä muoto on เ◌ย (เลย)', examples: ['เธอ', 'เจอ'], finalExamples: ['เดิน', 'เปิด', 'เชิญ'], part: `${O_PART} Loppukonsonantin kanssa muoto on เ◌ิ◌ (เดิน).` },
+    { id: 'əə', form: 'เ◌อ', withFinal: 'เ◌ิ◌', rom: 'əə', kind: 'basic', note: 'ย:n edellä muoto on เ◌ย (เลย ləəi)', examples: ['เธอ', 'เจอ'], finalExamples: ['เดิน', 'เปิด', 'เชิญ'], part: `${O_PART} Loppukonsonantin kanssa muoto on เ◌ิ◌ (เดิน dəən).` },
   ),
   ...pair({ id: 'ia', form: 'เ◌ียะ', rom: 'ia', kind: 'diphthong', examples: [], part: Y_PART }, { id: 'iia', form: 'เ◌ีย', rom: 'iia', kind: 'diphthong', examples: ['เรียน', 'เปียก', 'เมีย'], part: Y_PART }),
-  ...pair({ id: 'ʉa', form: 'เ◌ือะ', rom: 'ʉa', kind: 'diphthong', examples: [], part: O_PART }, { id: 'ʉʉa', form: 'เ◌ือ', rom: 'ʉʉa', kind: 'diphthong', examples: ['เสือ', 'เมือง', 'เลือด'], part: `${O_PART} Se pysyy mukana myös loppukonsonantin kanssa (เมือง).` }),
+  ...pair({ id: 'ʉa', form: 'เ◌ือะ', rom: 'ʉa', kind: 'diphthong', examples: [], part: O_PART }, { id: 'ʉʉa', form: 'เ◌ือ', rom: 'ʉʉa', kind: 'diphthong', examples: ['เสือ', 'เมือง', 'เลือด'], part: `${O_PART} Se pysyy mukana myös loppukonsonantin kanssa (เมือง mʉʉang).` }),
   ...pair(
     { id: 'ua', form: '◌ัวะ', rom: 'ua', kind: 'diphthong', examples: [], part: W_PART },
     {
@@ -95,11 +95,11 @@ export const VOWELS: Vowel[] = [
       examples: ['ตัว', 'หัว', 'ครัว'],
       finalExamples: ['สวย', 'สวน', 'ขวด'],
       part: W_PART,
-      finalPart: `${W_PART} Loppukonsonantin kanssa ◌ั jää pois: สวน = s + uua + n.`,
+      finalPart: `${W_PART} Loppukonsonantin kanssa ◌ั jää pois: สวน sǔuan = s + uua + n.`,
     },
   ),
-  { id: 'am', form: '◌ำ', rom: 'am', len: 'short', kind: 'special', note: 'päättyy m-ääneen. Kirjoitettuna lyhyt – muutamassa sanassa (น้ำ) ääntyy pitkänä.', examples: ['ดำ', 'ทำ', 'คำ'] },
-  { id: 'ai-malai', form: 'ไ◌', rom: 'ai', len: 'short', kind: 'special', note: 'Merkin nimi on ไม้มลาย (máai má-laai). Tavallisin tapa kirjoittaa ai. Kirjoitettuna lyhyt – muutamassa sanassa (ได้, ไม้) ääntyy pitkänä.', examples: ['ไป', 'ไฟ', 'ไกล'] },
+  { id: 'am', form: '◌ำ', rom: 'am', len: 'short', kind: 'special', note: 'päättyy m-ääneen. Kirjoitettuna lyhyt – muutamassa sanassa (น้ำ náam, vesi) ääntyy pitkänä. Toonimerkki pinotaan ◌ำ:n pikkuympyrän yläpuolelle, siksi muoto näyttää erilaiselta: น้ำ náam = น + ◌้ + ◌ำ.', examples: ['ดำ', 'ทำ', 'คำ'] },
+  { id: 'ai-malai', form: 'ไ◌', rom: 'ai', len: 'short', kind: 'special', note: 'Merkin nimi on ไม้มลาย (máai má-laai). Tavallisin tapa kirjoittaa ai. Kirjoitettuna lyhyt – muutamassa sanassa (ได้ dâai, ไม้ máai) ääntyy pitkänä.', examples: ['ไป', 'ไฟ', 'ไกล'] },
   { id: 'ai-muan', form: 'ใ◌', rom: 'ai', len: 'short', kind: 'special', note: 'Merkin nimi on ไม้ม้วน (máai múuan). Sama äänne kuin ไ◌, mutta vain noin 20 sanassa.', examples: ['ใจ', 'ใน', 'ใคร'] },
   { id: 'ao', form: 'เ◌า', rom: 'ao', len: 'short', kind: 'special', note: 'päättyy o-liukuun', examples: ['เอา', 'เรา', 'เสา'] },
 ]

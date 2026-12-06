@@ -155,7 +155,7 @@ export const VOWEL_LESSONS: VowelLesson[] = [
       heading: 'Vokaalit',
       term: { thai: 'สระ', rom: 'sà-rà', fi: 'vokaali' },
       paragraphs: [
-        'Vokaali kirjoitetaan konsonantin ympärille: eteen, taakse, yläpuolelle tai alle. Merkki ◌ näyttää, mihin konsonantti tulee – esimerkiksi ◌า + ม = มา.',
+        'Vokaali kirjoitetaan konsonantin ympärille: eteen, taakse, yläpuolelle tai alle. Merkki ◌ näyttää, mihin konsonantti tulee – esimerkiksi ◌า + ม = มา maa.',
         'Lähes jokaisella vokaalilla on lyhyt ja pitkä pari. Pituus kuuluu ääntämisessä ja vaikuttaa myöhemmin tooniin, joten parit opetellaan yhdessä.',
         'Romanisoinnissa pitkä vokaali kirjoitetaan kahdesti: a on lyhyt, aa pitkä.',
       ],
@@ -197,7 +197,7 @@ export const VOWEL_LESSONS: VowelLesson[] = [
       heading: 'Vokaalin muoto loppukonsonantin kanssa',
       paragraphs: [
         'Osa vokaaleista muuttaa muotoaan, kun niiden perään tulee loppukonsonantti. Äänne pysyy samana – vain kirjoitusasu muuttuu.',
-        'Tärkein: ◌ะ muuttuu muotoon ◌ั◌ (จะ → จับ), ja lyhyt o katoaa kokonaan: pelkät kaksi konsonanttia luetaan o:lla (คน kon).',
+        'Tärkein: ◌ะ muuttuu muotoon ◌ั◌ (จะ jà → จับ jàp), ja lyhyt o katoaa kokonaan: pelkät kaksi konsonanttia luetaan o:lla (คน kon).',
       ],
     },
   },

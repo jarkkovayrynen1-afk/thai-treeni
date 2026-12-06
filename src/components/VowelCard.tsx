@@ -13,7 +13,7 @@ export function LengthTag({ form }: { form: VowelForm }) {
 }
 
 /** Example words for a form: Thai (consonants in class colour), 🔊, romanization, meaning. */
-export function VowelExamples({ form, limit = 3 }: { form: VowelForm; limit?: number }) {
+export function VowelExamples({ form, limit = 3, explainMarks = true }: { form: VowelForm; limit?: number; explainMarks?: boolean }) {
   if (!form.examples.length) return <span className="small muted">Harvinainen – ei esimerkkiä sanalistassa.</span>
   const shown = form.examples.slice(0, limit)
   return (
@@ -30,7 +30,7 @@ export function VowelExamples({ form, limit = 3 }: { form: VowelForm; limit?: nu
           </span>
         )
       })}
-      <ToneMarkNote texts={shown} />
+      {explainMarks && <ToneMarkNote texts={shown} />}
     </span>
   )
 }
@@ -68,6 +68,7 @@ export function VowelCard({ id }: { id: string }) {
           <RichText text={v.note} />
         </p>
       )}
+      <ToneMarkNote texts={[v.note ?? '', f.part ?? '', ...f.examples.slice(0, 3)]} />
       <div className="facts">
         <div className="fact">
           <div className="k">Pituus</div>
@@ -82,7 +83,7 @@ export function VowelCard({ id }: { id: string }) {
       </div>
       <div className="stack" style={{ gap: 6, width: '100%', textAlign: 'left' }}>
         <div className="small muted">Esimerkkejä</div>
-        <VowelExamples form={f} />
+        <VowelExamples form={f} explainMarks={false} />
       </div>
     </div>
   )
