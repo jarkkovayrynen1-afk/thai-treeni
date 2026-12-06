@@ -35,8 +35,22 @@ export const MNEMONIC = {
   high: { thai: 'ผี ฝาก ถุง ข้าว สาร ให้ ฉัน', fi: 'Aave antaa minulle säilöön pussillisen riisiä.', letters: 'ผฝถขสหฉ' },
 } as const
 
+/** A Thai name for something, always shown with its reading and meaning. */
+export interface ThaiTerm {
+  thai: string
+  rom: string
+  fi: string
+  /** What speech synthesis reads, when the written form would be misread (ห นำ → หอ นำ). */
+  speak?: string
+}
+
+export const HO_NAM_TERM: ThaiTerm = { thai: 'ห นำ', rom: 'hɔ̌ɔ nam', fi: '”johtava ห”', speak: 'หอ นำ' }
+export const LIVE_DEAD_TERM: ThaiTerm = { thai: 'คำเป็น คำตาย', rom: 'kam bpen, kam dtaai', fi: 'elävä tavu, kuollut tavu' }
+
 export interface ClassIntro {
   heading: string
+  /** The Thai name of the topic, with romanization — a beginner cannot read it yet. */
+  term?: ThaiTerm
   paragraphs: string[]
   /** Closing line followed by the class's coloured tag. */
   classLine?: string
@@ -47,7 +61,8 @@ export interface ClassIntro {
 /** Shown before the first lesson of each group. */
 export const INTROS: Record<string, ClassIntro> = {
   'mid-1': {
-    heading: 'Keskiluokka · อักษรกลาง',
+    heading: 'Keskiluokka',
+    term: { thai: 'อักษรกลาง', rom: 'àk-sɔ̌ɔn glaang', fi: 'keskiluokan kirjaimet' },
     paragraphs: [
       'Thai on tonaalinen kieli: jokainen tavu lausutaan yhdellä viidestä sävelkulusta eli toonista, ja tooni muuttaa merkityksen. มา maa = tulla, ม้า máa = hevonen, หมา mǎa = koira.',
       'Thain 44 konsonanttia jakautuvat kolmeen luokkaan. Luokka ratkaisee yhdessä toonimerkin ja tavun tyypin kanssa, millä toonilla tavu lausutaan.',
@@ -56,7 +71,8 @@ export const INTROS: Record<string, ClassIntro> = {
     classLine: 'Keskiluokka näkyy sovelluksessa aina tällä värillä ja merkillä:',
   },
   'high-1': {
-    heading: 'Korkea luokka · อักษรสูง',
+    heading: 'Korkea luokka',
+    term: { thai: 'อักษรสูง', rom: 'àk-sɔ̌ɔn sǔung', fi: 'korkean luokan kirjaimet' },
     paragraphs: [
       'Korkeassa luokassa on 11 kirjainta. Muistisäännön sanat alkavat niistä seitsemällä: ผ ฝ ถ ข ส ห ฉ.',
       'Loput neljä ovat saman äänteen kaksoiskappaleita: ศ ษ (kuin ส), ฐ (kuin ถ) ja vanhentunut ฃ (kuin ข).',
@@ -64,15 +80,17 @@ export const INTROS: Record<string, ClassIntro> = {
     classLine: 'Korkea luokka näkyy aina tällä värillä ja merkillä:',
   },
   'lowp-1': {
-    heading: 'Matala luokka · อักษรต่ำ',
+    heading: 'Matala luokka',
+    term: { thai: 'อักษรต่ำ', rom: 'àk-sɔ̌ɔn dtàm', fi: 'matalan luokan kirjaimet' },
     paragraphs: [
       'Kaikki loput 24 kirjainta ovat matalaa luokkaa. Tälle luokalle ei tarvita muistisääntöä: jos kirjain ei ole keski- eikä korkeaa luokkaa, se on matala.',
-      'Parilliset (อักษรคู่, 14 kpl) ovat korkean luokan kaksosia: sama äänne, eri luokka. ข ↔ ค, ถ ↔ ท, ผ ↔ พ, ฝ ↔ ฟ, ส ↔ ซ, ห ↔ ฮ, ฉ ↔ ช.',
+      'Parilliset (14 kpl) ovat korkean luokan kaksosia: sama äänne, eri luokka. ข ↔ ค, ถ ↔ ท, ผ ↔ พ, ฝ ↔ ฟ, ส ↔ ซ, ห ↔ ฮ, ฉ ↔ ช.',
     ],
     classLine: 'Matala luokka näkyy aina tällä värillä ja merkillä:',
   },
   'lows-1': {
-    heading: 'Matala luokka: yksinäiset · อักษรเดี่ยว',
+    heading: 'Matala luokka: yksinäiset',
+    term: { thai: 'อักษรเดี่ยว', rom: 'àk-sɔ̌ɔn dìiao', fi: 'yksinäiset kirjaimet' },
     paragraphs: [
       'Yksinäisillä (10 kpl: ง ญ ณ น ม ย ร ล ว ฬ) ei ole korkean luokan kaksosta.',
     ],
@@ -134,7 +152,8 @@ export const VOWEL_LESSONS: VowelLesson[] = [
     title: 'Vokaalit 1 · a, i',
     forms: ['a', 'aa', 'i', 'ii'],
     intro: {
-      heading: 'Vokaalit · สระ',
+      heading: 'Vokaalit',
+      term: { thai: 'สระ', rom: 'sà-rà', fi: 'vokaali' },
       paragraphs: [
         'Vokaali kirjoitetaan konsonantin ympärille: eteen, taakse, yläpuolelle tai alle. Merkki ◌ näyttää, mihin konsonantti tulee – esimerkiksi ◌า + ม = มา.',
         'Lähes jokaisella vokaalilla on lyhyt ja pitkä pari. Pituus kuuluu ääntämisessä ja vaikuttaa myöhemmin tooniin, joten parit opetellaan yhdessä.',
@@ -145,16 +164,28 @@ export const VOWEL_LESSONS: VowelLesson[] = [
   { id: 'v-2', title: 'Vokaalit 2 · u, ʉ', forms: ['u', 'uu', 'ʉ', 'ʉʉ'] },
   { id: 'v-3', title: 'Vokaalit 3 · e, ɛ', forms: ['e', 'ee', 'ɛ', 'ɛɛ'] },
   { id: 'v-4', title: 'Vokaalit 4 · o, ɔ', forms: ['o', 'oo', 'ɔ', 'ɔɔ'] },
-  { id: 'v-5', title: 'Vokaalit 5 · ə ja liukuvokaalit', forms: ['ə', 'əə', 'iia', 'ʉʉa', 'uua'] },
+  {
+    id: 'v-5',
+    title: 'Vokaalit 5 · ə ja liukuvokaalit',
+    forms: ['ə', 'əə', 'iia', 'ʉʉa', 'uua'],
+    intro: {
+      heading: 'ə ja liukuvokaalit',
+      paragraphs: [
+        'ə on äänne, jota suomessa ei ole: kuin ö, mutta huulet levällään.',
+        'Liukuvokaali (diftongi) on kahden vokaalin yhdistelmä, kuten suomen ”ie” tai ”uo”: เ◌ีย = iia, เ◌ือ = ʉʉa ja ◌ัว = uua. Ne kirjoitetaan usealla merkillä, mutta luetaan yhtenä vokaalina.',
+      ],
+    },
+  },
   {
     id: 'v-6',
     title: 'Erikoisvokaalit',
     forms: ['am', 'ai-malai', 'ai-muan', 'ao'],
     intro: {
-      heading: 'Erikoisvokaalit · สระเกิน',
+      heading: 'Erikoisvokaalit',
+      term: { thai: 'สระเกิน', rom: 'sà-rà gəən', fi: '”ylimääräiset” vokaalit' },
       paragraphs: [
         'Nämä neljä luetaan lyhyiksi, mutta jokainen päättyy konsonantin kaltaiseen ääneen: ◌ำ m-ääneen, ไ◌ ja ใ◌ i-ääneen ja เ◌า o-ääneen.',
-        'Siksi niillä kirjoitettu tavu on aina elävä, vaikka vokaali on lyhyt.',
+        'Siksi tällaista tavua voi venyttää kuten pitkää vokaalia. Thain kieliopissa sellaista tavua kutsutaan eläväksi tavuksi – se vaikuttaa siihen, millä toonilla tavu lausutaan. Elävät ja kuolleet tavut opetellaan omalla oppitunnillaan: Opi → Tavut.',
       ],
     },
   },

@@ -18,7 +18,7 @@ const SECTIONS: { title: string; pick: (c: Consonant) => boolean; cls: Consonant
 const VOWEL_SECTIONS: { title: string; pick: (f: VowelForm) => boolean }[] = [
   { title: 'Lyhyet', pick: (f) => !f.withFinal && f.vowel.len === 'short' && f.vowel.kind !== 'special' },
   { title: 'Pitkät', pick: (f) => !f.withFinal && f.vowel.len === 'long' },
-  { title: 'Erikoisvokaalit – aina eläviä', pick: (f) => f.vowel.kind === 'special' },
+  { title: 'Erikoisvokaalit', pick: (f) => f.vowel.kind === 'special' },
   { title: 'Muoto loppukonsonantin kanssa', pick: (f) => f.withFinal },
 ]
 

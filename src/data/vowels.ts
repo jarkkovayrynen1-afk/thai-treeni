@@ -98,10 +98,10 @@ export const VOWELS: Vowel[] = [
       finalPart: `${W_PART} Loppukonsonantin kanssa ◌ั jää pois: สวน = s + uua + n.`,
     },
   ),
-  { id: 'am', form: '◌ำ', rom: 'am', len: 'short', kind: 'special', note: 'päättyy m-ääneen, siksi tavu on aina elävä. Kirjoitettuna lyhyt – muutamassa sanassa (น้ำ) ääntyy pitkänä.', examples: ['ดำ', 'ทำ', 'คำ'] },
-  { id: 'ai-malai', form: 'ไ◌', rom: 'ai', len: 'short', kind: 'special', note: 'ไม้มลาย – tavallisin tapa kirjoittaa ai. Kirjoitettuna lyhyt – muutamassa sanassa (ได้, ไม้) ääntyy pitkänä.', examples: ['ไป', 'ไฟ', 'ไกล'] },
-  { id: 'ai-muan', form: 'ใ◌', rom: 'ai', len: 'short', kind: 'special', note: 'ไม้ม้วน – sama äänne, vain noin 20 sanassa', examples: ['ใจ', 'ใน', 'ใคร'] },
-  { id: 'ao', form: 'เ◌า', rom: 'ao', len: 'short', kind: 'special', note: 'päättyy o-liukuun, siksi tavu on aina elävä', examples: ['เอา', 'เรา', 'เสา'] },
+  { id: 'am', form: '◌ำ', rom: 'am', len: 'short', kind: 'special', note: 'päättyy m-ääneen. Kirjoitettuna lyhyt – muutamassa sanassa (น้ำ) ääntyy pitkänä.', examples: ['ดำ', 'ทำ', 'คำ'] },
+  { id: 'ai-malai', form: 'ไ◌', rom: 'ai', len: 'short', kind: 'special', note: 'Merkin nimi on ไม้มลาย (máai má-laai). Tavallisin tapa kirjoittaa ai. Kirjoitettuna lyhyt – muutamassa sanassa (ได้, ไม้) ääntyy pitkänä.', examples: ['ไป', 'ไฟ', 'ไกล'] },
+  { id: 'ai-muan', form: 'ใ◌', rom: 'ai', len: 'short', kind: 'special', note: 'Merkin nimi on ไม้ม้วน (máai múuan). Sama äänne kuin ไ◌, mutta vain noin 20 sanassa.', examples: ['ใจ', 'ใน', 'ใคร'] },
+  { id: 'ao', form: 'เ◌า', rom: 'ao', len: 'short', kind: 'special', note: 'päättyy o-liukuun', examples: ['เอา', 'เรา', 'เสา'] },
 ]
 
 export const VOWEL_BY_ID: ReadonlyMap<string, Vowel> = new Map(VOWELS.map((v) => [v.id, v]))

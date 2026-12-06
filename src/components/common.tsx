@@ -1,4 +1,5 @@
 import { consonant, CONSONANT_BY_CHAR } from '../data/consonants'
+import type { ThaiTerm } from '../data/lessons'
 import type { ConsonantClass } from '../data/types'
 import { CLASS_FI, CLASS_SHAPE, LOW_KIND_FI } from '../i18n/fi'
 import { href, useRoute } from '../router'
@@ -83,7 +84,7 @@ export function RichText({ text }: { text: string }) {
   )
 }
 
-const TONE_MARK_NAME: Record<string, string> = { '่': 'ไม้เอก', '้': 'ไม้โท', '๊': 'ไม้ตรี', '๋': 'ไม้จัตวา' }
+const TONE_MARK_NAME: Record<string, string> = { '่': 'ไม้เอก máai èek', '้': 'ไม้โท máai too', '๊': 'ไม้ตรี máai dtrii', '๋': 'ไม้จัตวา máai jàt-dtà-waa' }
 
 /**
  * Explains any tone marks in the Thai shown nearby, so a beginner never meets ◌่ ◌้
@@ -104,6 +105,15 @@ export function ToneMarkNote({ texts, compact = false }: { texts: string[]; comp
     <span className="small muted tone-note">
       <RichText text={text} />
     </span>
+  )
+}
+
+/** "Thaiksi สระ sà-rà – vokaali 🔊": a Thai name a beginner cannot read yet, with its reading. */
+export function TermLine({ term }: { term: ThaiTerm }) {
+  return (
+    <p className="small muted term">
+      Thaiksi <ThaiText text={term.thai} /> <b>{term.rom}</b> – {term.fi} <SpeakButton text={term.speak ?? term.thai} label={`Kuuntele ${term.rom}`} />
+    </p>
   )
 }
 

@@ -1,10 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { BackLink, ClassTag, Letter, RichText, SpeakButton, ThaiText, ToneMarkNote } from '../components/common'
+import { BackLink, ClassTag, Letter, RichText, SpeakButton, TermLine, ThaiText, ToneMarkNote } from '../components/common'
 import { FAMILY_SLUG } from '../useFamily'
 import { LetterCard } from '../components/LetterCard'
 import { VowelCard, VowelFormText } from '../components/VowelCard'
 import { CONSONANTS, FINAL_SOUNDS } from '../data/consonants'
-import { INTROS, LESSON_BY_ID, MNEMONIC, VOWEL_LESSON_BY_ID, type ClassIntro } from '../data/lessons'
+import { HO_NAM_TERM, INTROS, LESSON_BY_ID, LIVE_DEAD_TERM, MNEMONIC, VOWEL_LESSON_BY_ID, type ClassIntro } from '../data/lessons'
 import { FINAL_LABEL } from '../i18n/fi'
 import { wordOf } from '../drills/questions'
 import { ALL_LESSONS, FAMILY_MIX, type AnyLesson } from '../progress'
@@ -75,6 +75,7 @@ function IntroCard({ intro, tag }: { intro: ClassIntro; tag?: ReactNode }) {
       <h2>
         {tag} <RichText text={intro.heading} />
       </h2>
+      {intro.term && <TermLine term={intro.term} />}
       {intro.paragraphs.map((p) => (
         <p key={p}>
           <RichText text={p} />
@@ -107,8 +108,9 @@ function HoNamDemo() {
   return (
     <div className="stack">
       <h2>
-        <RichText text="Äänetön ห · ห นำ" />
+        <RichText text="Äänetön ห" />
       </h2>
+      <TermLine term={HO_NAM_TERM} />
       <p>
         <RichText text="Äänetön ห laitetaan matalan luokan kirjaimen eteen (ง ญ น ม ย ร ล ว). ห:ta ei lausuta, mutta se saa tavun käyttäytymään kuin korkea luokka – jolloin tooni muuttuu." />
       </p>
@@ -225,8 +227,9 @@ function LiveDeadLesson({ lesson }: { lesson: AnyLesson }) {
   const pages = [
     <div key="why" className="card stack">
       <h2>
-        <RichText text="Elävä ja kuollut tavu · คำเป็น คำตาย" />
+        Elävä ja kuollut tavu
       </h2>
+      <TermLine term={LIVE_DEAD_TERM} />
       <p>Tavun tooni (sävelkulku: keski, matala, laskeva, korkea tai nouseva) ratkeaa kolmesta asiasta: alkukonsonantin luokka, toonimerkki – ja onko tavu elävä vai kuollut.</p>
       <p>Elävä tavu loppuu ääneen, jota voi venyttää. Kuollut tavu loppuu lyhyeen vokaaliin tai katkeaa k-, t- tai p-ääneen.</p>
       <div className="rule live">
