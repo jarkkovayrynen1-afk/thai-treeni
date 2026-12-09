@@ -190,7 +190,7 @@ function ConsonantLesson({ lesson }: { lesson: AnyLesson }) {
     ...l.letters.map((ch) => <LetterCard key={ch} char={ch} />),
   ]
   const doneItems = (
-    <div style={{ fontSize: '2.6rem', letterSpacing: '0.1em' }}>
+    <div className="row" style={{ flexWrap: 'wrap', justifyContent: 'center', gap: '0 8px', fontSize: '2.6rem' }}>
       {l.letters.map((ch) => (
         <Letter key={ch} char={ch} />
       ))}

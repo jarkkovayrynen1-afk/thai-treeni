@@ -58,7 +58,9 @@ export function LetterCard({ char }: { char: string }) {
           Sama äänne, {c.cls === 'high' ? 'matala' : 'korkea'} luokka:{' '}
           <span style={{ fontSize: '1.5rem' }}>
             {twins.map((t) => (
-              <Letter key={t.char} char={t.char} />
+              <span key={t.char}>
+                <Letter char={t.char} />{' '}
+              </span>
             ))}
           </span>
         </div>

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from 'react'
 import { BackLink, ClassTag, Letter, SpeakButton, ThaiText, ToneMarkNote } from '../components/common'
 import { LengthTag, VowelExamples, VowelFormText } from '../components/VowelCard'
-import { consonant, CONSONANTS, spokenName } from '../data/consonants'
+import { consonant, CONSONANTS, letterNameRom, spokenName } from '../data/consonants'
 import { FINAL_HINT, MNEMONIC, SOUND_HINT } from '../data/lessons'
-import type { ConsonantClass, Liveness, VowelLength } from '../data/types'
+import type { ConsonantClass, Liveness, VowelLength, Word } from '../data/types'
 import { speakableVowel, VOWEL_BY_ID, vowelForm } from '../data/vowels'
+import { exampleFor } from '../drills/examples'
 import { drillApplies, isCorrect, itemResults, makeQuestion, questionItem, wordOf, type Answer, type Question } from '../drills/questions'
 import { liveDeadReason } from '../engine/liveDead'
 import { CLASS_FI, CLASS_SHAPE, DRILL_FI, FINAL_LABEL, initialLabel, LEN_FI, LIVE_FI } from '../i18n/fi'
@@ -52,7 +53,8 @@ function speechFor(q: Question): string {
 function thaiInExplanation(q: Question): string[] {
   if (q.kind !== 'class' && q.kind !== 'initial' && q.kind !== 'final') return []
   const c = consonant(q.letter)
-  return q.kind === 'class' && c.cls !== 'low' ? [c.name, MNEMONIC[c.cls].thai] : [c.name]
+  if (q.kind === 'class') return c.cls !== 'low' ? [MNEMONIC[c.cls].thai] : []
+  return [c.name, exampleFor(c.char, q.kind)?.thai ?? '']
 }
 
 /** Listening before answering gives the answer away, except in sound questions. */
@@ -387,30 +389,54 @@ function Explanation({ q }: { q: Question }) {
       return <LiveDeadExplanation thai={q.word} />
   }
   const c = consonant(q.letter)
-  const name = <ThaiText text={`${c.char} ${c.name}`} />
+  const letter = <Letter char={c.char} />
+  // The letter's name (ท ทหาร) is not a word with this sound in it — say what it is.
+  const name = (
+    <span className="small muted">
+      Kirjaimen nimi: <ThaiText text={`${c.char} ${c.name}`} /> {letterNameRom(c)} (”{c.nameFi}”)
+    </span>
+  )
   switch (q.kind) {
     case 'class':
       return (
         <span className="stack" style={{ gap: 6 }}>
           <span>
-            {name} → <ClassTag cls={c.cls} letter={c.char} />
+            {letter} kuuluu luokkaan <ClassTag cls={c.cls} letter={c.char} />
           </span>
           <ClassReason char={c.char} />
         </span>
       )
     case 'initial':
       return (
-        <span>
-          {name} → <b>{initialLabel(c.initial)}</b> · {c.initialNote ?? SOUND_HINT[c.initial]}
+        <span className="stack" style={{ gap: 6 }}>
+          <span>
+            {letter} tavun alussa = <b>{initialLabel(c.initial)}</b> · {c.initialNote ?? SOUND_HINT[c.initial]}
+          </span>
+          <WordExample word={exampleFor(c.char, 'initial')} />
+          {name}
         </span>
       )
     case 'final':
       return (
-        <span>
-          {name} lopussa → <b>{FINAL_LABEL[c.final!]}</b> · {FINAL_HINT[c.final!]}
+        <span className="stack" style={{ gap: 6 }}>
+          <span>
+            {letter} tavun lopussa = <b>{FINAL_LABEL[c.final!]}</b> · {FINAL_HINT[c.final!]}
+          </span>
+          <WordExample word={exampleFor(c.char, 'final')} />
+          {name}
         </span>
       )
   }
+}
+
+/** "esim. บาท bàat · baht" — a checked word showing the sound in use. */
+function WordExample({ word }: { word: Word | undefined }) {
+  if (!word) return null
+  return (
+    <span>
+      esim. <ThaiText text={word.thai} /> {word.rom} · {word.fi}
+    </span>
+  )
 }
 
 function VowelExplanation({ form }: { form: string }) {
@@ -495,7 +521,13 @@ export function ClassReason({ char }: { char: string }) {
   const twins = CONSONANTS.filter((x) => x.cls === 'high' && x.initial === c.initial && x.freq !== 'obsolete')
   return twins.length ? (
     <span className="small">
-      Korkean luokan kaksonen: {twins.map((t) => <Letter key={t.char} char={t.char} />)} – sama äänne, eri luokka.
+      Korkean luokan kaksonen:{' '}
+      {twins.map((t) => (
+        <span key={t.char}>
+          <Letter char={t.char} />{' '}
+        </span>
+      ))}
+      – sama äänne, eri luokka.
     </span>
   ) : (
     <span className="small">Yksinäinen – ei korkean luokan kaksosta. Ei muistisäännöissä → matala.</span>

@@ -104,7 +104,7 @@ export function Practice() {
 function PoolPreview({ family, pool }: { family: Family; pool: string[] }) {
   if (family === 'consonant') {
     return (
-      <div style={{ fontSize: '1.7rem', letterSpacing: '0.06em', lineHeight: 1.4 }}>
+      <div className="row" style={{ flexWrap: 'wrap', gap: '0 6px', fontSize: '1.2rem' }}>
         {pool.map((l) => (
           <Letter key={l} char={l} />
         ))}
