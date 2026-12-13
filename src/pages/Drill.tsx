@@ -517,13 +517,20 @@ export function LiveDeadExplanation({ thai }: { thai: string }) {
   )
 }
 
-/** Says what is not read letter by letter: a silent letter, or ทร = s. */
+/** Says what is easy to misread: a silent letter, ทร = s, or a last letter that is no final (ใคร). */
 function SilentLetterNote({ thai }: { thai: string }) {
   const a = analyzeSpelling(thai)
   const silenced = thai[thai.indexOf('์') - 1]
   const silent = (char: string) => <span className={`th letter ${consonant(char).cls} silent`}>{char}</span>
   let note: ReactNode = null
   if (thai.includes('์')) note = <>{silent(silenced)} on äänetön (merkki ◌์), joten sitä ei lasketa loppukonsonantiksi.</>
+  else if (a.cluster && (a.pre === 'ใ' || a.pre === 'ไ'))
+    note = (
+      <>
+        Vokaalin <VowelFormText id={a.pre === 'ใ' ? 'ai-muan' : 'ai-malai'} /> perään ei tule loppukonsonanttia, joten <Letter char={a.cluster} /> kuuluu tavun alkuun:{' '}
+        {consonant(a.initial).initial + consonant(a.cluster).initial}.
+      </>
+    )
   else if (a.leader) note = <>Alun {silent(a.leader)} on äänetön.</>
   else if (a.cluster === 'ร' && a.initial === 'ท') note = <>Alun <ThaiText text="ทร" /> luetaan yhdessä s.</>
   else if (a.cluster === 'ร' && 'สศจ'.includes(a.initial)) note = <>Alun {silent('ร')} on äänetön.</>

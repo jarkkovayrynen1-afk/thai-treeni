@@ -186,6 +186,7 @@ export const VOWEL_LESSONS: VowelLesson[] = [
       paragraphs: [
         'Nämä neljä luetaan lyhyiksi, mutta jokainen päättyy konsonantin kaltaiseen ääneen: ◌ำ m-ääneen, ไ◌ ja ใ◌ i-ääneen ja เ◌า o-ääneen.',
         'Siksi tällaista tavua voi venyttää kuten pitkää vokaalia. Thain kieliopissa sellaista tavua kutsutaan eläväksi tavuksi – se vaikuttaa siihen, millä toonilla tavu lausutaan. Elävät ja kuolleet tavut opetellaan omalla oppitunnillaan: Opi → Tavut.',
+        'Näillä vokaaleilla tavu on valmis: perään ei enää tule loppukonsonanttia. Jos kirjoituksessa on vielä konsonantti, se kuuluu joko tavun alkuun tai seuraavaan tavuun.',
       ],
     },
   },
