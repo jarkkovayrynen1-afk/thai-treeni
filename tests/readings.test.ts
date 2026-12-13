@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { CONSONANTS } from '../src/data/consonants'
 import { INTROS, READING_RULES, VOWEL_LESSONS } from '../src/data/lessons'
 import { VOWELS } from '../src/data/vowels'
+import { WORDS } from '../src/data/words'
 
 // The learner cannot read Thai words yet, so every Thai WORD in explanatory text must be
 // followed by its reading: "มา maa", "(น้ำ náam, vesi)". Single letters (ข ↔ ค), vowel
@@ -14,20 +15,39 @@ const TEXTS: [where: string, text: string][] = [
   ...CONSONANTS.flatMap((c) => [c.usage, c.initialNote].filter(Boolean).map((t): [string, string] => [c.char, t!])),
 ]
 
+const ROM = new Map([...WORDS.map((w) => [w.thai, w.rom] as const), ...CONSONANTS.map((c) => [c.name, c.nameRom] as const)])
+/** Letter pairs, read as a sound rather than as a word: "ทร (s)". */
+const PAIRS: Record<string, string> = { ทร: 's', สร: 's' }
+
+/** Is this Latin token the reading of the Thai word — not just the next Finnish word? */
+function isReading(thai: string, token: string): boolean {
+  const known = ROM.get(thai) ?? PAIRS[thai]
+  if (known) return token === known
+  // Not in the lists: a reading shows itself by a tone accent, a syllable hyphen or a
+  // Paiboon vowel letter. Finnish words have none of these.
+  return /[̀́̂̌]/.test(token.normalize('NFD')) || /[-ɔɛəʉ]/.test(token)
+}
+
 /** Thai words without a reading after them. */
 function unread(text: string): string[] {
-  const runs = text.replace(/\[[^\]]*\]/g, '').matchAll(/[\u0E01-\u0E5B\u25CC]+(?=([^\u0E01-\u0E5B\u25CC]*))/g)
   const missing: string[] = []
-  for (const m of runs) {
-    if (m[0].includes('\u25CC') || [...m[0]].length < 2) continue // a vowel form or a single letter
-    const after = m[1]
-    // A reading is Latin letters (Paiboon may use ɔ ɛ ə ʉ and tone accents) right after,
-    // optionally inside an opening parenthesis.
-    if (!/^ \(?[a-zɔɛəʉàáâǎèéêěìíîǐòóôǒùúûǔ]/i.test(after.normalize('NFC'))) missing.push(m[0])
+  for (const m of text.replace(/\[[^\]]*\]/g, '').matchAll(/([ก-๛◌]+)(?: \(?([^\s,.;:)=]+))?/g)) {
+    const thai = m[1]
+    // A vowel form, a single letter, or a single silenced letter (ว์).
+    if (thai.includes('◌') || [...thai.replace('์', '')].length < 2) continue
+    if (!isReading(thai, m[2] ?? '')) missing.push(thai)
   }
   return missing
 }
 
 describe('Thai words in explanations come with a reading', () => {
   it.each(TEXTS)('%s: %s', (_, text) => expect(unread(text)).toEqual([]))
+
+  it('the check itself rejects missing and wrong readings', () => {
+    expect(unread('esim. ขวด ja รถ rót')).toEqual(['ขวด'])
+    expect(unread('sana มา mǎa')).toEqual(['มา']) // a reading with the wrong tone
+    expect(unread('(น้ำ) ääntyy')).toEqual(['น้ำ'])
+    expect(unread('รัฐบาล on hallitus')).toEqual(['รัฐบาล'])
+    expect(unread('ข ↔ ค, ◌ั◌, ว์ on äänetön, น้ำ náam')).toEqual([])
+  })
 })
