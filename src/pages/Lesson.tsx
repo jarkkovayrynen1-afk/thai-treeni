@@ -294,6 +294,7 @@ function LiveDeadLesson({ lesson }: { lesson: AnyLesson }) {
       <TermLine term={LIVE_DEAD_TERM} />
       <p>Tavun tooni (sävelkulku: keski, matala, laskeva, korkea tai nouseva) ratkeaa kolmesta asiasta: alkukonsonantin luokka, toonimerkki – ja onko tavu elävä vai kuollut.</p>
       <p>Elävä tavu loppuu ääneen, jota voi venyttää. Kuollut tavu loppuu lyhyeen vokaaliin tai katkeaa k-, t- tai p-ääneen.</p>
+      <p>Näissä harjoituksissa jokainen sana on yksi tavu, joten sinun ei tarvitse etsiä tavujen rajoja.</p>
       <div className="rule live">
         <b>Elävä</b>
         <br />
