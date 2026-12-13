@@ -1047,3 +1047,270 @@ textarea {
 .prompt.answered .sound {
   font-size: 2.5rem;
 }
+
+/* ── Tones (phase 3) */
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--surface-2);
+  border-radius: var(--radius);
+  padding: 4px;
+}
+
+.tabs a {
+  flex: 1 1 auto;
+  min-height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 4px 6px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  text-decoration: none;
+  color: var(--muted);
+}
+
+.tabs a[aria-selected='true'] {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: var(--shadow);
+}
+
+.tone-icon {
+  width: 1.9em;
+  height: 1.3em;
+  flex: none;
+  vertical-align: -0.25em;
+}
+
+.tone-icon path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The middle of the voice: shows at a glance whether a tone is above or below it. */
+.tone-icon .base {
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  opacity: 0.4;
+}
+
+.tone-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.answer.tone-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 0.82rem;
+  min-height: 76px;
+  padding: 8px 2px;
+}
+
+.answer.tone-btn .tone-icon {
+  font-size: 1.35rem;
+}
+
+.answer.tone-btn .mark {
+  top: 0;
+  right: 4px;
+  font-size: 0.85rem;
+}
+
+.answers.tones {
+  gap: 6px;
+}
+
+.answers.three .answer.class-btn {
+  font-size: 1.05rem;
+}
+
+.derivation {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+}
+
+.derivation .result {
+  white-space: nowrap;
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.steps li {
+  background: var(--surface-2);
+  border-radius: 10px;
+  padding: 6px 12px;
+}
+
+.steps li.ok {
+  background: var(--ok-soft);
+}
+
+.steps li.bad {
+  background: var(--bad-soft);
+}
+
+.step-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.step-name {
+  color: var(--muted);
+  font-size: 0.85rem;
+  min-width: 4.2em;
+}
+
+.step-mark {
+  margin-left: auto;
+  font-weight: 700;
+}
+
+.steps li.ok .step-mark {
+  color: var(--ok);
+}
+
+.steps li.bad .step-mark {
+  color: var(--bad);
+}
+
+.step-why {
+  display: block;
+}
+
+.step-ask {
+  text-align: center;
+}
+
+.rule-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.tone-intro .accent {
+  margin-left: auto;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.marks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mark-row {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+}
+
+.rule-summary {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  align-self: center;
+  text-align: left;
+}
+
+.tone-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.9rem;
+}
+
+.tone-table th,
+.tone-table td {
+  border-bottom: 1px solid var(--line);
+  padding: 8px 2px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.tone-table tbody th {
+  text-align: left;
+  font-weight: 600;
+}
+
+.tone-table .class-tag {
+  padding: 3px 6px;
+  font-size: 0.8rem;
+  gap: 3px;
+}
+
+.tone-table td .tone-icon {
+  display: block;
+  margin: 0 auto 2px;
+}
+
+.tone-table .by-length {
+  display: block;
+}
+
+.tone-table .by-length + .by-length {
+  margin-top: 6px;
+}
+
+.word-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+.word-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.verify {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 84px;
+  min-height: 44px;
+}
+
+.verify input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--ok);
+}
+
+/* Always within thumb's reach, however long the explanation above it is. */
+.continue {
+  position: sticky;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 5;
+}

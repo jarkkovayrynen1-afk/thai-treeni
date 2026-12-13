@@ -1,8 +1,11 @@
 import { CLASS_ORDER, consonant, FINAL_SOUNDS } from '../data/consonants'
-import type { ConsonantClass, FinalSound, Liveness, VowelLength } from '../data/types'
+import { RARE_BRANCHES } from '../data/toneLessons'
+import type { ConsonantClass, FinalSound, Liveness, Tone, VowelLength } from '../data/types'
 import { VOWELS, vowelForm } from '../data/vowels'
 import { WORDS } from '../data/words'
 import { pickWeighted, shuffle, weight, type ItemStat, type Rng } from '../engine/srs'
+import { lengthMatters, toneBranch, type ToneBranch } from '../engine/tone'
+import { TONE_ORDER } from '../i18n/fi'
 import type { DrillId } from '../storage/store'
 
 export type Question =
@@ -13,6 +16,16 @@ export type Question =
   | { kind: 'vowelSound'; form: string; options: string[] }
   | { kind: 'vowelLength'; form: string }
   | { kind: 'liveDead'; word: string }
+  | { kind: 'tone'; word: string; options: Tone[] }
+  /** Answered with one value per step. */
+  | { kind: 'toneSteps'; word: string; steps: ToneStep[] }
+
+/** One step of working out a tone. Only the steps that matter for the word are asked. */
+export type ToneStep =
+  | { id: 'class'; options: ConsonantClass[] }
+  | { id: 'live'; options: Liveness[] }
+  | { id: 'len'; options: VowelLength[] }
+  | { id: 'tone'; options: Tone[] }
 
 export type Answer = ConsonantClass | FinalSound | VowelLength | Liveness | string | string[]
 
@@ -44,6 +57,7 @@ export const wordOf = (thai: string) => {
 
 const initialsOf = (letters: readonly string[]) => uniq(letters.map((l) => consonant(l).initial))
 const finalsOf = (letters: readonly string[]) => FINAL_SOUNDS.filter((f) => letters.some((l) => consonant(l).final === f))
+const tonesOf = (words: readonly string[]) => TONE_ORDER.filter((t) => words.some((w) => wordOf(w).tone === t))
 const classesOf = (letters: readonly string[]) => CLASS_ORDER.filter((c) => letters.some((l) => consonant(l).cls === c))
 
 /**
@@ -62,6 +76,9 @@ export function drillApplies(drill: DrillId, pool: readonly string[], known: rea
       return initialsOf(all).length >= 2
     case 'final':
       return finalsOf(pool).length >= 1 && finalsOf(all).length >= 2
+    case 'tone':
+    case 'toneSteps':
+      return tonesOf(all).length >= 2
     default:
       return true
   }
@@ -73,9 +90,41 @@ export interface QuestionContext {
   /** Everything taught so far in this family (defaults to the pool): answer options come from here. */
   known?: readonly string[]
   stats: Stats
+  /** Tone drills: words of earlier lessons. When given, this question comes from them (see isReviewTurn). */
+  review?: readonly string[]
   /** Items shown in the last couple of questions, to avoid instant repeats. */
   recent: readonly string[]
   rng: Rng
+}
+
+/**
+ * Every fifth question of a tone lesson's round (counted from 0) asks about an earlier
+ * lesson's rule, so old and new are told apart. The fixed share leaves 16 of 20 questions to
+ * the lesson itself: exactly what opens the next one, so a round without mistakes always does.
+ */
+export const isReviewTurn = (turn: number) => turn % 5 === 4
+const RARE_WEIGHT = 0.4
+
+/**
+ * The steps that decide this word's tone. A tone mark makes live/dead irrelevant, and
+ * vowel length matters only in dead low-class syllables, so neither is asked for nothing.
+ * The class is asked once words of more than one class are in play.
+ */
+export function toneSteps(thai: string, known: readonly string[]): ToneStep[] {
+  const word = wordOf(thai)
+  const classes = CLASS_ORDER.filter((c) => known.some((t) => wordOf(t).cls === c))
+  return [
+    ...(classes.length >= 2 ? [{ id: 'class' as const, options: classes }] : []),
+    ...(word.mark ? [] : [{ id: 'live' as const, options: ['live', 'dead'] as Liveness[] }]),
+    ...(lengthMatters(word) ? [{ id: 'len' as const, options: ['short', 'long'] as VowelLength[] }] : []),
+    { id: 'tone', options: tonesOf(known) },
+  ]
+}
+
+/** The right answer to one step. */
+export function stepAnswer(thai: string, step: ToneStep['id']): string {
+  const w = wordOf(thai)
+  return step === 'class' ? w.cls : step === 'live' ? w.live : step === 'len' ? w.len : w.tone
 }
 
 export function makeQuestion(drill: DrillId, ctx: QuestionContext): Question {
@@ -140,6 +189,26 @@ export function makeQuestion(drill: DrillId, ctx: QuestionContext): Question {
       const side = pool.filter((t) => wordOf(t).live === want)
       return { kind: 'liveDead', word: pick(side.length ? side : pool) }
     }
+
+    case 'tone':
+    case 'toneSteps': {
+      const source = ctx.review?.length ? ctx.review : pool
+      // First a rule, then a word for it: otherwise rules with many words would swamp the
+      // rest. A rule is as urgent as its words are on average; rare marks come up less.
+      const byRule = new Map<ToneBranch, string[]>()
+      for (const t of source) {
+        const b = toneBranch(wordOf(t))
+        byRule.set(b, [...(byRule.get(b) ?? []), t])
+      }
+      const rule = pickWeighted(
+        [...byRule.keys()],
+        (b) => (byRule.get(b)!.reduce((sum, t) => sum + w(t), 0) / byRule.get(b)!.length) * (RARE_BRANCHES.has(b) ? RARE_WEIGHT : 1),
+        [],
+        rng,
+      )
+      const word = pick(byRule.get(rule)!)
+      return drill === 'tone' ? { kind: 'tone', word, options: tonesOf(known) } : { kind: 'toneSteps', word, steps: toneSteps(word, known) }
+    }
   }
 }
 
@@ -152,6 +221,8 @@ export function questionItem(q: Question): string {
     case 'vowelLength':
       return q.form
     case 'liveDead':
+    case 'tone':
+    case 'toneSteps':
       return q.word
     default:
       return q.letter
@@ -176,6 +247,10 @@ export function isCorrect(q: Question, answer: Answer): boolean {
       return answer === vowelForm(q.form).vowel.len
     case 'liveDead':
       return answer === wordOf(q.word).live
+    case 'tone':
+      return answer === wordOf(q.word).tone
+    case 'toneSteps':
+      return q.steps.every((s, i) => (answer as string[])[i] === stepAnswer(q.word, s.id))
   }
 }
 

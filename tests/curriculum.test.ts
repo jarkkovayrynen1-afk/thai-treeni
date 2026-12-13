@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { taughtSkills, vowelFormOf, wordSkills } from '../src/curriculum'
+import { taughtSkills, toneStageOf, vowelFormOf, wordSkills } from '../src/curriculum'
 import { CONSONANT_BY_CHAR, consonant } from '../src/data/consonants'
 import { MNEMONIC, READING_RULES } from '../src/data/lessons'
 import { VOWEL_FORMS, vowelForm } from '../src/data/vowels'
 import { WORDS } from '../src/data/words'
-import { drillApplies, isCorrect, makeQuestion, wordOf, type Question, type Stats } from '../src/drills/questions'
+import { drillApplies, isCorrect, isReviewTurn, makeQuestion, wordOf, type Question, type Stats } from '../src/drills/questions'
 import { parseRom } from '../src/engine/paiboon'
 import { analyzeSpelling, toneFromSpelling } from '../src/engine/spelling'
 import { ALL_LESSONS, FAMILY_DRILLS, learnedForms, learnedItems, learnedLetters, resolvePool, wordPool, type Family } from '../src/progress'
+import { initialState } from '../src/storage/store'
 
-const stats = (): Stats => ({ class: {}, initial: {}, final: {}, sound: {}, vowelSound: {}, vowelLength: {}, liveDead: {} })
+const stats = (): Stats => initialState().stats
 const rng = (() => {
   let s = 5
   return () => (s = (s * 1664525 + 1013904223) % 2 ** 32) / 2 ** 32
@@ -63,6 +64,20 @@ function untaught(q: Question, done: string[]): string[] {
       need(done.includes('ld-1'), 'the live/dead rule')
       if (q.word.includes('์')) need(done.includes('ld-2'), `${q.word}: silenced letter`)
       for (const ch of q.word) if (CONSONANT_BY_CHAR.has(ch) && !'อวย'.includes(ch)) need(letters.includes(ch), `${q.word}: ${ch}`)
+      break
+    }
+    case 'tone':
+    case 'toneSteps': {
+      const taught = taughtSkills(done)
+      const word = wordOf(q.word)
+      for (const s of wordSkills(word)) need(taught.has(s), `${q.word}: ${s}`)
+      need(done.includes(toneStageOf(word)), `${q.word}: rule of ${toneStageOf(word)}`)
+      need(done.includes('ld-1'), 'the live/dead rule')
+      if (/[่-๋]/.test(q.word)) need(['t-2', 't-3', 't-5', 't-6'].some((t) => done.includes(t)), `${q.word}: tone mark`)
+      // Every tone and class offered can come out of a rule already taught.
+      const words = learnedItems(done, 'tone').map(wordOf)
+      for (const o of q.kind === 'tone' ? q.options : q.steps.at(-1)!.options) need(words.some((w) => w.tone === o), `tone ${o}`)
+      if (q.kind === 'toneSteps' && q.steps[0].id === 'class') for (const o of q.steps[0].options) need(words.some((w) => w.cls === o), `class ${o}`)
     }
   }
   return missing
@@ -73,7 +88,7 @@ describe('drills only ask what has been taught', () => {
     const problems = new Set<string>()
     let asked = 0
     for (const done of STAGES) {
-      for (const family of ['consonant', 'vowel', 'syllable'] as Family[]) {
+      for (const family of ['consonant', 'vowel', 'syllable', 'tone'] as Family[]) {
         const known = learnedItems(done, family)
         const specs = ['done', ...ALL_LESSONS.filter((l) => l.family === family && done.includes(l.id)).map((l) => `lesson:${l.id}`)]
         for (const spec of specs) {
@@ -81,7 +96,8 @@ describe('drills only ask what has been taught', () => {
           for (const drill of FAMILY_DRILLS[family]) {
             if (!drillApplies(drill, pool, known)) continue
             for (let i = 0; i < 6; i++) {
-              const q = makeQuestion(drill, { pool, known, stats: stats(), recent: [], rng })
+              const review = isReviewTurn(i) && spec.startsWith('lesson:') ? known.filter((t) => !pool.includes(t)) : []
+              const q = makeQuestion(drill, { pool, known, review, stats: stats(), recent: [], rng })
               asked++
               for (const m of untaught(q, done)) problems.add(`${drill}: ${m}`)
               if ('options' in q && q.kind !== 'sound') {

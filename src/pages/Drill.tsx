@@ -1,23 +1,26 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from 'react'
 import { BackLink, ClassTag, Letter, SpeakButton, ThaiText, ToneMarkNote } from '../components/common'
+import { ClassReason, LiveDeadExplanation, LiveDeadWhy, SilentLetterNote } from '../components/Explain'
+import { CountedToneTable, DerivationLine, NextToneLesson } from '../components/tones'
+import { ToneButtons, ToneSteps } from '../components/ToneSteps'
 import { LengthTag, VowelExamples, VowelFormText } from '../components/VowelCard'
-import { consonant, CONSONANTS, letterNameRom, spokenName } from '../data/consonants'
+import { consonant, letterNameRom, spokenName } from '../data/consonants'
 import { FINAL_HINT, MNEMONIC, SOUND_HINT } from '../data/lessons'
-import type { ConsonantClass, Liveness, VowelLength, Word } from '../data/types'
+import type { ConsonantClass, Liveness, Tone, VowelLength, Word } from '../data/types'
 import { speakableVowel, VOWEL_BY_ID, vowelForm } from '../data/vowels'
 import { exampleFor } from '../drills/examples'
-import { drillApplies, isCorrect, itemResults, makeQuestion, questionItem, wordOf, type Answer, type Question } from '../drills/questions'
+import { drillApplies, isCorrect, itemResults, isReviewTurn, makeQuestion, questionItem, stepAnswer, wordOf, type Answer, type Question } from '../drills/questions'
 import { taughtSkills } from '../curriculum'
-import { liveDeadReason } from '../engine/liveDead'
-import { analyzeSpelling } from '../engine/spelling'
 import { CLASS_FI, CLASS_SHAPE, DRILL_FI, FINAL_LABEL, initialLabel, LEN_FI, LIVE_FI } from '../i18n/fi'
-import { drillsOf, familyOf, learnedItems, nextReadingLesson, POOL_PREFIX, resolvePool, type Family } from '../progress'
+import { ALL_LESSONS, drillsOf, familyOf, learnedItems, nextReadingLesson, POOL_PREFIX, recordToneAnswer, resolvePool, type Family } from '../progress'
 import { href, navigate } from '../router'
 import { speak, useThaiVoice } from '../speech/speak'
 import { getState, recordAnswer, recordRound, useAppState, type DrillId, type DrillParam } from '../storage/store'
 
 const ROUND_LENGTH = 20
-const SOUND_EXTRA_SECONDS = 3
+/** Questions that take more thinking get this much longer in fast mode. */
+export const EXTRA_SECONDS = 3
+const SLOW_KINDS: ReadonlySet<Question['kind']> = new Set<Question['kind']>(['sound', 'tone'])
 /** Fast mode: how long the answer stays on screen before the next question. */
 const FAST_SHOW_RIGHT_MS = 900
 const FAST_SHOW_WRONG_MS = 2200
@@ -41,6 +44,8 @@ function speechFor(q: Question): string {
     case 'vowelLength':
       return speakableVowel(vowelForm(q.form).vowel)
     case 'liveDead':
+    case 'tone':
+    case 'toneSteps':
       return q.word
     default:
       return spokenName(consonant(q.letter))
@@ -68,14 +73,26 @@ const EMPTY_TEXT: Record<Family, string> = {
   consonant: 'Tähän harjoitukseen ei ole vielä tarpeeksi opittuja kirjaimia. Käy läpi seuraava oppitunti.',
   vowel: 'Tähän harjoitukseen ei ole vielä tarpeeksi opittuja vokaaleja. Käy läpi vokaalioppitunti.',
   syllable: 'Tämä harjoitus kysyy vain tavuja, joiden kaikki kirjaimet, vokaalit ja säännöt olet jo käynyt läpi. Niitä ei ole vielä tarpeeksi.',
+  tone: 'Tämä harjoitus kysyy vain sanoja, joiden kirjaimet, vokaalit ja toonisäännöt olet jo käynyt läpi. Niitä ei ole vielä tarpeeksi.',
 }
 
-export function Drill({ drill, mode, poolSpec }: { drill: DrillParam; mode: 'calm' | 'fast'; poolSpec: string | null }) {
+/** What to study when a drill is closed. */
+function nextStep(family: Family) {
+  if (family !== 'syllable' && family !== 'tone') return undefined
+  const { lessonsDone } = getState()
+  return nextReadingLesson(lessonsDone, family) ?? (family === 'tone' ? ALL_LESSONS.find((l) => l.id === 't-1') : undefined)
+}
+
+export function Drill({ drill, mode: wantedMode, poolSpec }: { drill: DrillParam; mode: 'calm' | 'fast'; poolSpec: string | null }) {
+  // Working step by step is never timed.
+  const mode = drill === 'toneSteps' ? 'calm' : wantedMode
   const settings = useAppState((s) => s.settings)
   const family = familyOf(drill)
   // The pool is fixed for the round, even if a lesson gets marked done meanwhile.
   const pool = useMemo(() => resolvePool(poolSpec, getState().lessonsDone, family), [poolSpec, family])
   const known = useMemo(() => learnedItems(getState().lessonsDone, family), [family])
+  // A tone lesson's round mixes in earlier rules; "practise only these" must not.
+  const review = useMemo(() => (poolSpec?.startsWith('lesson:') ? known.filter((item) => !pool.includes(item)) : []), [poolSpec, known, pool])
   const drills = useMemo(() => drillsOf(drill).filter((d) => drillApplies(d, pool, known)), [drill, pool, known])
 
   const [round, setRound] = useState(0)
@@ -85,8 +102,10 @@ export function Drill({ drill, mode, poolSpec }: { drill: DrillParam; mode: 'cal
   const [answer, setAnswer] = useState<Answer | null>(null)
   const [picked, setPicked] = useState<string[]>([])
   const [hinted, setHinted] = useState(false)
+  const [tableOpen, setTableOpen] = useState(false)
   const voice = useThaiVoice()
   const recent = useRef<string[]>([])
+  const turn = useRef(0)
   const timers = useRef<number[]>([])
 
   const clearTimers = () => {
@@ -98,7 +117,15 @@ export function Drill({ drill, mode, poolSpec }: { drill: DrillParam; mode: 'cal
   const nextQuestion = useCallback(() => {
     clearTimers()
     const d = drills[Math.floor(Math.random() * drills.length)]
-    const question = makeQuestion(d, { pool, known, stats: getState().stats, recent: recent.current, rng: Math.random })
+    const question = makeQuestion(d, {
+      pool,
+      known,
+      review: isReviewTurn(turn.current) ? review : [],
+      stats: getState().stats,
+      recent: recent.current,
+      rng: Math.random,
+    })
+    turn.current++
     const keep = Math.min(2, pool.length - 1)
     recent.current = keep > 0 ? [...recent.current, questionItem(question)].slice(-keep) : []
     setQ(question)
@@ -106,9 +133,10 @@ export function Drill({ drill, mode, poolSpec }: { drill: DrillParam; mode: 'cal
     setPicked([])
     setHinted(false)
     setPhase('asking')
-  }, [drills, pool, known])
+  }, [drills, pool, known, review])
 
   useEffect(() => {
+    turn.current = 0
     if (drills.length) nextQuestion()
     return clearTimers
   }, [drills, nextQuestion, round])
@@ -127,14 +155,15 @@ export function Drill({ drill, mode, poolSpec }: { drill: DrillParam; mode: 'cal
     const correct = right && !hinted
     const drillId: DrillId = q.kind
     for (const [item, ok] of itemResults(q, a)) recordAnswer(drillId, item, ok && !hinted)
+    if (q.kind === 'tone' || q.kind === 'toneSteps') recordToneAnswer(wordOf(q.word), correct)
     const all = [...results, { q, answer: a, correct, hinted }]
     setResults(all)
     setAnswer(a)
     setPhase('feedback')
-    if (mode === 'fast') {
+    if (mode === 'fast' && !waitsForReader(q, right)) {
       const last = all.length >= ROUND_LENGTH
       later(() => (last ? finish(all) : nextQuestion()), right ? FAST_SHOW_RIGHT_MS : FAST_SHOW_WRONG_MS)
-    } else if (voice && settings.speakAfterAnswer && !hinted) {
+    } else if (mode === 'calm' && voice && settings.speakAfterAnswer && !hinted) {
       // Said once: if the hint button already played it, don't repeat it.
       speak(speechFor(q), voice)
     }
@@ -142,7 +171,7 @@ export function Drill({ drill, mode, poolSpec }: { drill: DrillParam; mode: 'cal
 
   // Fast mode countdown: one timer per question. The effect event always sees the
   // latest round state, so a timeout never acts on stale results.
-  const seconds = q ? settings.seconds + (q.kind === 'sound' ? SOUND_EXTRA_SECONDS : 0) : 0
+  const seconds = q ? settings.seconds + (SLOW_KINDS.has(q.kind) ? EXTRA_SECONDS : 0) : 0
   const onTimeout = useEffectEvent(() => submit(null))
   useEffect(() => {
     if (mode !== 'fast' || phase !== 'asking' || !q) return
@@ -159,9 +188,9 @@ export function Drill({ drill, mode, poolSpec }: { drill: DrillParam; mode: 'cal
         </div>
         <div className="card stack">
           <p>{EMPTY_TEXT[family]}</p>
-          {family === 'syllable' && nextReadingLesson(getState().lessonsDone) ? (
-            <a className="btn primary" href={href(`oppitunti/${nextReadingLesson(getState().lessonsDone)!.id}`)}>
-              Seuraavaksi: {nextReadingLesson(getState().lessonsDone)!.title}
+          {nextStep(family) ? (
+            <a className="btn primary" href={href(`oppitunti/${nextStep(family)!.id}`)}>
+              Seuraavaksi: {nextStep(family)!.title}
             </a>
           ) : (
             <a className="btn primary" href={href('oppitunnit')}>
@@ -193,7 +222,12 @@ export function Drill({ drill, mode, poolSpec }: { drill: DrillParam; mode: 'cal
   if (!q) return null
   const correct = answer !== null && isCorrect(q, answer)
   const hintable = phase === 'asking' && listeningIsHint(q)
-  const showClass = phase === 'feedback' || settings.colorInClassQuestions
+  const hideClass =
+    phase === 'asking' &&
+    (q.kind === 'class' || (q.kind === 'toneSteps' && q.steps[0].id === 'class' && picked.length === 0)
+      ? !settings.colorInClassQuestions
+      : q.kind === 'tone' && !settings.colorInToneQuestions)
+  const isTone = q.kind === 'tone' || q.kind === 'toneSteps'
 
   return (
     <div className="page drill">
@@ -213,37 +247,74 @@ export function Drill({ drill, mode, poolSpec }: { drill: DrillParam; mode: 'cal
       )}
 
       <div className={`prompt ${phase === 'feedback' ? `answered ${correct ? 'flash-ok' : 'flash-bad'}` : ''}`}>
-        <PromptItem q={q} hideClass={q.kind === 'class' && !showClass} />
-        <div className="ask">{ASK[q.kind]}</div>
-        <SpeakButton text={speechFor(q)} showLabel label={hintable ? 'Kuuntele (vihje)' : 'Kuuntele'} onSpeak={() => hintable && setHinted(true)} />
+        <PromptItem q={q} hideClass={hideClass} />
+        {ASK[q.kind] && <div className="ask">{ASK[q.kind]}</div>}
+        <div className="row" style={{ gap: 4 }}>
+          <SpeakButton text={speechFor(q)} showLabel label={hintable ? 'Kuuntele (vihje)' : 'Kuuntele'} onSpeak={() => hintable && setHinted(true)} />
+          {isTone && mode === 'calm' && phase === 'asking' && (
+            <button
+              type="button"
+              className="btn ghost"
+              onClick={() => {
+                setHinted(true)
+                setTableOpen(true)
+              }}
+            >
+              ▦ Taulukko (vihje)
+            </button>
+          )}
+        </div>
       </div>
 
       <Answers q={q} phase={phase} answer={answer} picked={picked} setPicked={setPicked} submit={submit} />
 
       {phase === 'feedback' && (
         <div className={`feedback ${correct ? 'ok' : 'bad'}`} role="status">
-          {correct ? '✓ Oikein' : answer === null ? '⏱ Aika loppui' : '✗ Väärin'}
+          {correct ? '✓ Oikein' : answer === null ? '⏱ Aika loppui' : q.kind === 'toneSteps' ? missedSteps(q, answer as string[]) : '✗ Väärin'}
           {correct && hinted && ' – vihjeen avulla, joten tämä tulee pian uudestaan'}
           <div className="explain">
-            <Explanation q={q} />
+            <Explanation q={q} brief={mode === 'fast' && correct} />
           </div>
           <ToneMarkNote texts={thaiInExplanation(q)} compact />
         </div>
       )}
 
-      {phase === 'feedback' && mode === 'calm' && (
+      {phase === 'feedback' && (mode === 'calm' || waitsForReader(q, correct)) && (
         <button
           type="button"
-          className="btn primary block"
+          className="btn primary block continue"
           onClick={() => (results.length >= ROUND_LENGTH ? finish(results) : nextQuestion())}
           autoFocus
         >
           Jatka
         </button>
       )}
+
+      {tableOpen && (
+        <div className="sheet-backdrop" onClick={() => setTableOpen(false)}>
+          <div className="sheet stack" role="dialog" aria-modal="true" aria-label="Toonitaulukko" onClick={(e) => e.stopPropagation()}>
+            <div className="row" style={{ justifyContent: 'space-between' }}>
+              <h2>Toonitaulukko</h2>
+              <button type="button" className="icon-btn" aria-label="Sulje" onClick={() => setTableOpen(false)}>
+                ✕
+              </button>
+            </div>
+            <CountedToneTable />
+          </div>
+        </div>
+      )}
     </div>
   )
 }
+
+/** "✗ Yksi kohta meni väärin": the tone itself may still have been right. */
+function missedSteps(q: Extract<Question, { kind: 'toneSteps' }>, given: string[]): string {
+  const missed = q.steps.filter((s, i) => given[i] !== stepAnswer(q.word, s.id)).length
+  return missed === 1 ? '✗ Yksi kohta meni väärin' : `✗ ${missed} kohtaa meni väärin`
+}
+
+/** A missed tone shows its whole derivation, which takes longer to read than a timer gives. */
+const waitsForReader = (q: Question, right: boolean) => q.kind === 'tone' && !right
 
 const ASK: Record<Question['kind'], string> = {
   class: 'Mihin luokkaan kirjain kuuluu?',
@@ -253,6 +324,9 @@ const ASK: Record<Question['kind'], string> = {
   vowelSound: 'Miltä vokaali kuulostaa?',
   vowelLength: 'Onko vokaali lyhyt vai pitkä?',
   liveDead: 'Onko tavu elävä vai kuollut?',
+  tone: 'Millä toonilla sana lausutaan?',
+  // Each step asks its own question.
+  toneSteps: '',
 }
 
 function PromptItem({ q, hideClass }: { q: Question; hideClass: boolean }) {
@@ -263,7 +337,9 @@ function PromptItem({ q, hideClass }: { q: Question; hideClass: boolean }) {
     case 'vowelLength':
       return <VowelFormText id={q.form} className="big" />
     case 'liveDead':
-      return <ThaiText text={q.word} className="word-big" />
+    case 'tone':
+    case 'toneSteps':
+      return <ThaiText text={q.word} className="word-big" hideClass={hideClass} />
     default:
       return <Letter char={q.letter} className="big" hideClass={hideClass} />
   }
@@ -338,6 +414,21 @@ function Answers({
       return buttons(LENGTH_BUTTONS, (l) => capitalize(LEN_FI[l as VowelLength]), 'two')
     case 'liveDead':
       return buttons(LIVE_BUTTONS, (l) => capitalize(LIVE_FI[l as Liveness]), 'two')
+    case 'tone':
+      return <ToneButtons options={q.options} right={wordOf(q.word).tone} answer={locked ? (answer as Tone | null) : undefined} onPick={submit} />
+    case 'toneSteps':
+      return (
+        <ToneSteps
+          q={q}
+          given={picked}
+          locked={locked}
+          onStep={(value) => {
+            const given = [...picked, value]
+            setPicked(given)
+            if (given.length === q.steps.length) submit(given)
+          }}
+        />
+      )
     case 'sound': {
       const chosen = (answer as string[] | null) ?? []
       return (
@@ -382,7 +473,7 @@ function Answers({
   }
 }
 
-function Explanation({ q }: { q: Question }) {
+function Explanation({ q, brief }: { q: Question; brief: boolean }) {
   switch (q.kind) {
     case 'sound':
       return (
@@ -398,6 +489,9 @@ function Explanation({ q }: { q: Question }) {
       return <VowelExplanation form={q.form} />
     case 'liveDead':
       return <LiveDeadExplanation thai={q.word} />
+    case 'tone':
+    case 'toneSteps':
+      return <ToneExplanation thai={q.word} brief={brief} />
   }
   const c = consonant(q.letter)
   const letter = <Letter char={c.char} />
@@ -440,6 +534,29 @@ function Explanation({ q }: { q: Question }) {
   }
 }
 
+/** Reading, meaning and how the tone comes about. `brief` leaves the derivation out. */
+function ToneExplanation({ thai, brief }: { thai: string; brief: boolean }) {
+  const w = wordOf(thai)
+  return (
+    <span className="stack" style={{ gap: 6 }}>
+      <span>
+        <ThaiText text={thai} /> {w.rom} · {w.fi}
+      </span>
+      {!brief && (
+        <>
+          <DerivationLine word={w} />
+          {!w.mark && (
+            <span className="small muted">
+              <LiveDeadWhy thai={thai} />
+            </span>
+          )}
+          <SilentLetterNote thai={thai} />
+        </>
+      )}
+    </span>
+  )
+}
+
 /** "esim. บาท bàat · baht" — a checked word showing the sound in use. */
 function WordExample({ word }: { word: Word | undefined }) {
   if (!word) return null
@@ -466,103 +583,6 @@ function VowelExplanation({ form }: { form: string }) {
       </span>
       <VowelExamples form={f} limit={2} />
     </span>
-  )
-}
-
-/** Why a syllable is live or dead — the one-line version of the lesson. */
-export function LiveDeadExplanation({ thai }: { thai: string }) {
-  const w = wordOf(thai)
-  const r = liveDeadReason(w)
-  const verdict = <b>{LIVE_FI[r.live]}</b>
-  let why: ReactNode
-  switch (r.kind) {
-    case 'stop':
-      why = (
-        <>
-          Loppukonsonantti <Letter char={r.final} /> ääntyy <b>{FINAL_LABEL[r.coda]}</b> – katkeava loppu →{' '}
-        </>
-      )
-      break
-    case 'sonorant':
-    case 'glide':
-      why = (
-        <>
-          Loppukonsonantti <Letter char={r.final} /> ääntyy <b>{FINAL_LABEL[r.coda]}</b> – soiva loppu →{' '}
-        </>
-      )
-      break
-    case 'special':
-      why = (
-        <>
-          <VowelFormText id={r.vowel === 'ai' ? (thai.startsWith('ใ') ? 'ai-muan' : 'ai-malai') : r.vowel} /> päättyy{' '}
-          {r.vowel === 'am' ? 'm' : r.vowel === 'ai' ? 'i' : 'o'}-ääneen →{' '}
-        </>
-      )
-      break
-    case 'open':
-      why = <>Ei loppukonsonanttia ja vokaali on {LEN_FI[r.len]} → </>
-  }
-  return (
-    <span className="stack" style={{ gap: 4 }}>
-      <span>
-        <ThaiText text={thai} /> {w.rom} · {w.fi}
-      </span>
-      <span>
-        {why}
-        {verdict}
-      </span>
-      <SilentLetterNote thai={thai} />
-      {w.mark && <span className="small muted">Toonimerkki ei vaikuta siihen, onko tavu elävä vai kuollut.</span>}
-    </span>
-  )
-}
-
-/** Says what is easy to misread: a silent letter, ทร = s, or a last letter that is no final (ใคร). */
-function SilentLetterNote({ thai }: { thai: string }) {
-  const a = analyzeSpelling(thai)
-  const silenced = thai[thai.indexOf('์') - 1]
-  const silent = (char: string) => <span className={`th letter ${consonant(char).cls} silent`}>{char}</span>
-  let note: ReactNode = null
-  if (thai.includes('์')) note = <>{silent(silenced)} on äänetön (merkki ◌์), joten sitä ei lasketa loppukonsonantiksi.</>
-  else if (a.cluster && (a.pre === 'ใ' || a.pre === 'ไ'))
-    note = (
-      <>
-        Vokaalin <VowelFormText id={a.pre === 'ใ' ? 'ai-muan' : 'ai-malai'} /> perään ei tule loppukonsonanttia, joten <Letter char={a.cluster} /> kuuluu tavun alkuun:{' '}
-        {consonant(a.initial).initial + consonant(a.cluster).initial}.
-      </>
-    )
-  else if (a.leader) note = <>Alun {silent(a.leader)} on äänetön.</>
-  else if (a.cluster === 'ร' && a.initial === 'ท') note = <>Alun <ThaiText text="ทร" /> luetaan yhdessä s.</>
-  else if (a.cluster === 'ร' && 'สศจ'.includes(a.initial)) note = <>Alun {silent('ร')} on äänetön.</>
-  return note && <span className="small muted">{note}</span>
-}
-
-/** Why a letter has its class: the mnemonic, or its high-class twin. */
-export function ClassReason({ char }: { char: string }) {
-  const c = consonant(char)
-  if (c.cls === 'mid' || c.cls === 'high') {
-    const m = MNEMONIC[c.cls]
-    const inMnemonic = m.letters.includes(char)
-    return (
-      <span className="small">
-        {inMnemonic ? 'Muistisääntö: ' : 'Sama äänne kuin muistisäännössä: '}
-        <ThaiText text={m.thai} />
-      </span>
-    )
-  }
-  const twins = CONSONANTS.filter((x) => x.cls === 'high' && x.initial === c.initial && x.freq !== 'obsolete')
-  return twins.length ? (
-    <span className="small">
-      Korkean luokan kaksonen:{' '}
-      {twins.map((t) => (
-        <span key={t.char}>
-          <Letter char={t.char} />{' '}
-        </span>
-      ))}
-      – sama äänne, eri luokka.
-    </span>
-  ) : (
-    <span className="small">Yksinäinen – ei korkean luokan kaksosta. Ei muistisäännöissä → matala.</span>
   )
 }
 
@@ -625,6 +645,7 @@ function Summary({
       ) : (
         <div className="card">Kaikki oikein! 🎉</div>
       )}
+      {family === 'tone' && <NextToneLesson />}
       <button type="button" className="btn primary block" onClick={onAgain}>
         Uusi kierros
       </button>

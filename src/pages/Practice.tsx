@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Letter, ThaiText, ToneMarkNote } from '../components/common'
 import { FamilyTabs } from '../components/FamilyTabs'
+import { NextToneLesson } from '../components/tones'
 import { useFamily } from '../useFamily'
 import { VowelFormText } from '../components/VowelCard'
 import { LIVE_DEAD_LESSON } from '../data/lessons'
@@ -9,6 +10,7 @@ import { DRILL_FI } from '../i18n/fi'
 import { ALL_LESSONS, drillsOf, nextReadingLesson, resolvePool, type Family } from '../progress'
 import { href } from '../router'
 import { useAppState, type DrillParam } from '../storage/store'
+import { EXTRA_SECONDS } from './Drill'
 
 const OPTIONS: Record<Family, { id: DrillParam; help: string }[]> = {
   consonant: [
@@ -24,12 +26,17 @@ const OPTIONS: Record<Family, { id: DrillParam; help: string }[]> = {
     { id: 'vowelLength', help: 'Lyhyt vai pitkä vokaali' },
   ],
   syllable: [{ id: 'liveDead', help: 'Näet tavun – onko se elävä vai kuollut' }],
+  tone: [
+    { id: 'toneSteps', help: 'Luokka, elävyys ja tooni yksi kysymys kerrallaan' },
+    { id: 'tone', help: 'Näet sanan – valitse tooni suoraan' },
+  ],
 }
 
 const EMPTY: Record<Family, { text: string; lesson: string }> = {
   consonant: { text: 'Harjoituksissa kysytään kirjaimia, joiden oppitunnin olet käynyt. Aloita ensimmäisestä oppitunnista.', lesson: 'mid-1' },
   vowel: { text: 'Vokaaliharjoituksissa kysytään vokaaleja, joiden oppitunnin olet käynyt.', lesson: 'v-1' },
   syllable: { text: 'Käy ensin läpi sääntötunti – se kestää pari minuuttia.', lesson: LIVE_DEAD_LESSON.id },
+  tone: { text: 'Toonit opetellaan kuudella lyhyellä tunnilla, yksi pala kerrallaan. Aloita ensimmäisestä.', lesson: 't-1' },
 }
 
 export function Practice() {
@@ -40,7 +47,10 @@ export function Practice() {
   const [mode, setMode] = useState<'calm' | 'fast'>('calm')
   const pool = resolvePool('done', done, family)
   // The syllable drill needs its rule lesson and enough letters and vowels to read words.
-  const missing = family === 'syllable' && done.includes(LIVE_DEAD_LESSON.id) ? nextReadingLesson(done) : undefined
+  const started = family === 'syllable' ? done.includes(LIVE_DEAD_LESSON.id) : family === 'tone' && done.includes('t-1')
+  const missing = started ? nextReadingLesson(done, family) : undefined
+  // Tone questions get extra time, and the step-by-step drill is never timed.
+  const limit = family === 'tone' ? seconds + EXTRA_SECONDS : seconds
   const empty = missing
     ? { text: 'Tämä harjoitus kysyy vain tavuja, joiden kaikki kirjaimet, vokaalit ja säännöt olet jo käynyt läpi. Niitä ei ole vielä tarpeeksi. Jatka seuraavasta oppitunnista:', lesson: missing.id }
     : EMPTY[family]
@@ -63,8 +73,8 @@ export function Practice() {
         <>
           <div className="card stack">
             <div className="small muted">
-              Mukana {pool.length} {family === 'consonant' ? 'kirjainta' : family === 'vowel' ? 'vokaalimuotoa' : 'tavua'}
-              {family === 'syllable' && ' sanalistasta'}:
+              Mukana {pool.length} {family === 'consonant' ? 'kirjainta' : family === 'vowel' ? 'vokaalimuotoa' : family === 'tone' ? 'sanaa' : 'tavua'}
+              {(family === 'syllable' || family === 'tone') && ' sanalistasta'}:
             </div>
             <PoolPreview family={family} pool={pool} />
           </div>
@@ -75,19 +85,19 @@ export function Practice() {
                 Rauhallinen
               </button>
               <button type="button" className="chip" aria-pressed={mode === 'fast'} onClick={() => setMode('fast')}>
-                Pikakierros · {seconds} s
+                Pikakierros · {limit} s
               </button>
             </div>
             <p className="small muted">
               {mode === 'calm'
                 ? 'Ei aikarajaa. Näet selityksen jokaisen vastauksen jälkeen ja jatkat omaan tahtiin.'
-                : `Vastaa ${seconds} sekunnissa. Oikea vastaus näytetään hetken ja peli jatkuu. Aikarajan voit vaihtaa asetuksista.`}
+                : `Vastaa ${limit} sekunnissa. ${family === 'tone' ? 'Väärän vastauksen jälkeen näet, mistä tooni tulee, ja jatkat itse.' : 'Oikea vastaus näytetään hetken ja peli jatkuu.'} Aikarajan voit vaihtaa asetuksista.`}
             </p>
           </div>
 
           <div className="stack">
             {OPTIONS[family]
-              .filter((o) => drillsOf(o.id).some((d) => drillApplies(d, pool)))
+              .filter((o) => drillsOf(o.id).some((d) => drillApplies(d, pool)) && !(mode === 'fast' && o.id === 'toneSteps'))
               .map((o) => (
                 <a key={o.id} className="card lesson-row" href={href('harjoitus', { drill: o.id, mode, pool: 'done' })}>
                   <div style={{ flex: 1 }}>
@@ -99,6 +109,14 @@ export function Practice() {
               ))}
           </div>
           <p className="small muted">Jokainen kierros on 20 kysymystä. Ne, joissa teet virheitä, tulevat vastaan useammin.</p>
+          {family === 'tone' && (
+            <>
+              <NextToneLesson />
+              <a className="btn block" href={href('aakkoset', { osa: 'toonit' })}>
+                Toonitaulukko
+              </a>
+            </>
+          )}
         </>
       )}
     </div>

@@ -1,27 +1,20 @@
 import type { DrillParam } from '../storage/store'
-import type { ConsonantClass, FinalSound, Liveness, LowKind, Tone, ToneMark, VowelLength } from '../data/types'
+import type { ConsonantClass, FinalSound, Liveness, LowKind, Tone, VowelLength } from '../data/types'
 
 export const CLASS_FI: Record<ConsonantClass, string> = { mid: 'keski', high: 'korkea', low: 'matala' }
+/** Classes and tones share names (korkea, matala, keski), so wherever both appear these full names are used. */
+export const CLASS_LONG_FI: Record<ConsonantClass, string> = { mid: 'keskiluokka', high: 'korkea luokka', low: 'matala luokka' }
 export const CLASS_SHAPE: Record<ConsonantClass, string> = { mid: '●', high: '▲', low: '▼' }
 export const LOW_KIND_FI: Record<LowKind, string> = { paired: 'pari', sonorant: 'yksinäinen' }
 export const LOW_KIND_THAI: Record<LowKind, string> = { paired: 'อักษรคู่', sonorant: 'อักษรเดี่ยว' }
 
 export const TONE_FI: Record<Tone, string> = { mid: 'keski', low: 'matala', falling: 'laskeva', high: 'korkea', rising: 'nouseva' }
-/** Order used for the five tone buttons. */
+export const TONE_LONG_FI: Record<Tone, string> = { mid: 'keskitooni', low: 'matala tooni', falling: 'laskeva tooni', high: 'korkea tooni', rising: 'nouseva tooni' }
+/** Order used for the tone buttons: no mark, then the tones of marks 1–4 in the middle class. */
 export const TONE_ORDER: Tone[] = ['mid', 'low', 'falling', 'high', 'rising']
-/** Pitch-contour glyphs shown next to tone names. */
-export const TONE_ICON: Record<Tone, string> = { mid: '→', low: '↘', falling: '↗↘', high: '↗', rising: '↘↗' }
 
 export const LIVE_FI: Record<Liveness, string> = { live: 'elävä', dead: 'kuollut' }
 export const LEN_FI: Record<VowelLength, string> = { short: 'lyhyt', long: 'pitkä' }
-
-export const MARK_FI: Record<ToneMark, string> = {
-  '': 'ei merkkiä',
-  '่': 'ไม้เอก ◌่',
-  '้': 'ไม้โท ◌้',
-  '๊': 'ไม้ตรี ◌๊',
-  '๋': 'ไม้จัตวา ◌๋',
-}
 
 export const FINAL_LABEL: Record<FinalSound, string> = {
   k: '-k',
@@ -44,6 +37,8 @@ export const DRILL_FI: Record<DrillParam, string> = {
   vowelLength: 'Lyhyt vai pitkä?',
   vmix: 'Vokaalit sekaisin',
   liveDead: 'Elävä vai kuollut?',
+  toneSteps: 'Tooni vaihe vaiheelta',
+  tone: 'Sana → tooni',
 }
 
 export const initialLabel = (sound: string): string => (sound === '' ? 'äänetön' : sound)

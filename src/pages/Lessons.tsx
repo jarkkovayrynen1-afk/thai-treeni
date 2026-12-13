@@ -3,7 +3,8 @@ import { LessonItems } from '../components/LessonItems'
 import { FamilyTabs } from '../components/FamilyTabs'
 import { useFamily } from '../useFamily'
 import { LESSONS, MNEMONIC, SYLLABLE_LESSONS, VOWEL_LESSONS, type Lesson } from '../data/lessons'
-import { ALL_LESSONS, lessonMastered, lessonScore, nextLesson, type AnyLesson } from '../progress'
+import { TONE_LESSONS } from '../data/toneLessons'
+import { ALL_LESSONS, lessonMastered, lessonScore, lockedBy, nextLesson, type AnyLesson } from '../progress'
 import { href } from '../router'
 import { useAppState } from '../storage/store'
 
@@ -20,6 +21,8 @@ const lessonById = (id: string) => ALL_LESSONS.find((l) => l.id === id)!
 function LessonRow({ lesson }: { lesson: AnyLesson }) {
   const done = useAppState((s) => s.lessonsDone)
   const stats = useAppState((s) => s.stats)
+  const tonesPassed = useAppState((s) => s.tonesPassed)
+  const locked = !!lockedBy(lesson, { lessonsDone: done, tonesPassed })
   const s = lessonScore(stats, lesson)
   const isDone = done.includes(lesson.id)
   return (
@@ -34,9 +37,11 @@ function LessonRow({ lesson }: { lesson: AnyLesson }) {
         </div>
       </div>
       {isDone ? (
-        <span className={`badge ${lessonMastered(stats, lesson) ? 'done' : ''}`}>{s.n ? `${Math.round((100 * s.ok) / s.n)} %` : 'käyty'}</span>
+        <span className={`badge ${lessonMastered({ stats, tonesPassed }, lesson) ? 'done' : ''}`}>{s.n ? `${Math.round((100 * s.ok) / s.n)} %` : 'käyty'}</span>
       ) : (
-        <span className="badge">uusi</span>
+        <span className="badge" aria-label={locked ? 'ei vielä auki' : undefined}>
+          {locked ? '🔒' : 'uusi'}
+        </span>
       )}
     </a>
   )
@@ -96,6 +101,20 @@ export function Lessons() {
               <LessonRow key={l.id} lesson={lessonById(l.id)} />
             ))}
           </section>
+        </>
+      )}
+
+      {family === 'tone' && (
+        <>
+          <p className="muted small">Kuusi lyhyttä tuntia. Seuraava aukeaa, kun edellisen harjoitus sujuu.</p>
+          <section className="stack">
+            {TONE_LESSONS.map((l) => (
+              <LessonRow key={l.id} lesson={lessonById(l.id)} />
+            ))}
+          </section>
+          <a className="btn block" href={href('aakkoset', { osa: 'toonit' })}>
+            Toonitaulukko
+          </a>
         </>
       )}
     </div>

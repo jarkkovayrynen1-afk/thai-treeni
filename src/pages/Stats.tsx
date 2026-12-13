@@ -2,13 +2,15 @@ import { useState, type ReactNode } from 'react'
 import { ClassTag, Letter, ThaiText } from '../components/common'
 import { FamilyTabs } from '../components/FamilyTabs'
 import { useFamily } from '../useFamily'
+import { TableOpens } from '../components/tones'
 import { VowelFormText } from '../components/VowelCard'
 import { CLASS_ORDER, CONSONANTS } from '../data/consonants'
+import { TONE_LESSONS } from '../data/toneLessons'
 import { VOWEL_FORMS } from '../data/vowels'
 import { WORDS } from '../data/words'
 import type { ItemStat } from '../engine/srs'
 import { DRILL_FI, LEN_FI, LIVE_FI } from '../i18n/fi'
-import { FAMILY_DRILLS, familyOf, itemsScore } from '../progress'
+import { FAMILY_DRILLS, familyOf, itemsScore, toneWordsOf } from '../progress'
 import { useAppState, type DrillId } from '../storage/store'
 
 const pct = (ok: number, n: number) => (n ? Math.round((100 * ok) / n) : 0)
@@ -26,6 +28,7 @@ export function Stats() {
   const stats = useAppState((s) => s.stats)
   const rounds = useAppState((s) => s.rounds)
   const family = useFamily('consonant')
+  const [now] = useState(() => Date.now())
   const [filter, setFilter] = useState<DrillId | 'all'>('all')
   const familyDrills = FAMILY_DRILLS[family]
   const drills = filter !== 'all' && familyDrills.includes(filter) ? [filter] : familyDrills
@@ -45,9 +48,9 @@ export function Stats() {
       ? CONSONANTS.map((c) => row(c.char, <Letter char={c.char} />, `var(--${c.cls})`))
       : family === 'vowel'
         ? VOWEL_FORMS.filter((f) => f.drillable).map((f) => row(f.id, <VowelFormText id={f.id} />, 'var(--ink)'))
-        : WORDS.map((w) => row(w.thai, <ThaiText text={w.thai} />, w.live === 'live' ? 'var(--ok)' : 'var(--muted)'))
+        : WORDS.map((w) => row(w.thai, <ThaiText text={w.thai} />, family === 'tone' ? 'var(--ink)' : w.live === 'live' ? 'var(--ok)' : 'var(--muted)'))
 
-  // Summary bars: classes, vowel lengths, or live vs dead.
+  // Summary bars: classes, vowel lengths, live vs dead, or the tone lessons' rules.
   const groups: { label: ReactNode; items: string[]; color: string }[] =
     family === 'consonant'
       ? CLASS_ORDER.map((cls) => ({ label: <ClassTag cls={cls} />, items: CONSONANTS.filter((c) => c.cls === cls).map((c) => c.char), color: `var(--${cls})` }))
@@ -57,11 +60,13 @@ export function Stats() {
             items: VOWEL_FORMS.filter((f) => f.vowel.len === len).map((f) => f.id),
             color: 'var(--ink)',
           }))
-        : (['live', 'dead'] as const).map((live) => ({
-            label: <b>{LIVE_FI[live]} tavu</b>,
-            items: WORDS.filter((w) => w.live === live).map((w) => w.thai),
-            color: live === 'live' ? 'var(--ok)' : 'var(--muted)',
-          }))
+        : family === 'tone'
+          ? TONE_LESSONS.map((l) => ({ label: <b>{l.title}</b>, items: toneWordsOf(l.id), color: 'var(--ink)' }))
+          : (['live', 'dead'] as const).map((live) => ({
+              label: <b>{LIVE_FI[live]} tavu</b>,
+              items: WORDS.filter((w) => w.live === live).map((w) => w.thai),
+              color: live === 'live' ? 'var(--ok)' : 'var(--muted)',
+            }))
 
   return (
     <div className="page">
@@ -83,6 +88,8 @@ export function Stats() {
         </div>
       )}
 
+      {family === 'tone' && <TableOpens now={now} />}
+
       <div className="stack">
         {groups.map((g, i) => {
           const s = itemsScore(stats, g.items, drills)
@@ -103,7 +110,7 @@ export function Stats() {
         })}
       </div>
 
-      <ItemTable rows={rows} title={family === 'consonant' ? 'Kirjaimet' : family === 'vowel' ? 'Vokaalit' : 'Tavut'} />
+      <ItemTable rows={rows} title={family === 'consonant' ? 'Kirjaimet' : family === 'vowel' ? 'Vokaalit' : family === 'tone' ? 'Sanat' : 'Tavut'} />
 
       <RecentRounds rounds={rounds.filter((r) => familyOf(r.drill) === family)} />
     </div>

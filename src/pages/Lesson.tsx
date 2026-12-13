@@ -1,88 +1,16 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import { BackLink, ClassTag, Letter, RichText, SpeakButton, TermLine, ThaiText, ToneMarkNote } from '../components/common'
-import { FAMILY_SLUG } from '../useFamily'
+import type { ReactNode } from 'react'
+import { ClassTag, Letter, RichText, SpeakButton, TermLine, ThaiText, ToneMarkNote } from '../components/common'
+import { LiveDeadExplanation } from '../components/Explain'
+import { LessonShell } from '../components/LessonShell'
 import { LetterCard } from '../components/LetterCard'
 import { VowelCard, VowelFormText } from '../components/VowelCard'
 import { CONSONANTS, FINAL_SOUNDS } from '../data/consonants'
 import { HO_NAM_TERM, INTROS, LESSON_BY_ID, LIVE_DEAD_TERM, MNEMONIC, READING_LESSON, READING_RULES, VOWEL_LESSON_BY_ID, type ClassIntro } from '../data/lessons'
 import { FINAL_LABEL } from '../i18n/fi'
 import { wordOf } from '../drills/questions'
-import { ALL_LESSONS, FAMILY_MIX, nextReadingLesson, resolvePool, type AnyLesson } from '../progress'
+import { ALL_LESSONS, type AnyLesson } from '../progress'
 import { href } from '../router'
-import { markLessonDone, useAppState } from '../storage/store'
-import { LiveDeadExplanation } from './Drill'
-
-/** Steps through `pages`, then a "done" page that unlocks the lesson's items for drills. */
-function LessonShell({ lesson, pages, doneItems }: { lesson: AnyLesson; pages: ReactNode[]; doneItems: ReactNode }) {
-  const [step, setStep] = useState(0)
-  const steps = pages.length + 1
-  const isDone = step === steps - 1
-  useEffect(() => {
-    if (isDone) markLessonDone(lesson.id)
-  }, [lesson.id, isDone])
-
-  const next = ALL_LESSONS[ALL_LESSONS.indexOf(lesson) + 1]
-  const drill = FAMILY_MIX[lesson.family]
-  const pool = `lesson:${lesson.id}`
-  // Syllable drills open only once enough letters and vowels have been taught.
-  const lessonsDone = useAppState((s) => s.lessonsDone)
-  const closed = lesson.family === 'syllable' && !resolvePool(pool, [...lessonsDone, lesson.id], 'syllable').length
-  const opens = closed ? nextReadingLesson(lessonsDone) : undefined
-
-  return (
-    <div className="page">
-      <div className="topbar">
-        <BackLink to={`oppitunnit?osa=${FAMILY_SLUG[lesson.family]}`} />
-        <h1>{lesson.title}</h1>
-      </div>
-      <div className="dots" aria-hidden>
-        {Array.from({ length: steps }, (_, i) => (
-          <span key={i} className={i === step ? 'on' : ''} />
-        ))}
-      </div>
-
-      {isDone ? (
-        <div className="card stack" style={{ textAlign: 'center' }}>
-          <h2>Oppitunti käyty!</h2>
-          {doneItems}
-          {opens ? (
-            <>
-              <p className="muted">Harjoitus aukeaa, kun olet käynyt läpi vielä muutaman kirjaimen ja vokaalin. Siinä kysytään vain tavuja, jotka osaat jo lukea.</p>
-              <a className="btn primary block" href={href(`oppitunti/${opens.id}`)}>
-                Seuraavaksi: {opens.title}
-              </a>
-            </>
-          ) : (
-            <>
-              <p className="muted">Nämä ovat nyt mukana harjoituksissa. Harjoittele heti, niin ne jäävät mieleen.</p>
-              <a className="btn primary block" href={href('harjoitus', { drill, mode: 'calm', pool })}>
-                Harjoittele näitä
-              </a>
-            </>
-          )}
-          {next && !opens && (
-            <a className="btn block" href={href(`oppitunti/${next.id}`)}>
-              Seuraava: {next.title}
-            </a>
-          )}
-        </div>
-      ) : (
-        pages[step]
-      )}
-
-      <div className="row" style={{ marginTop: 'auto' }}>
-        <button type="button" className="btn" style={{ flex: 1 }} disabled={step === 0} onClick={() => setStep(step - 1)}>
-          ← Edellinen
-        </button>
-        {!isDone && (
-          <button type="button" className="btn primary" style={{ flex: 1 }} onClick={() => setStep(step + 1)}>
-            {step === steps - 2 ? 'Valmis' : 'Seuraava →'}
-          </button>
-        )}
-      </div>
-    </div>
-  )
-}
+import { ToneLessonPage } from './ToneLesson'
 
 function IntroCard({ intro, tag }: { intro: ClassIntro; tag?: ReactNode }) {
   return (
@@ -181,6 +109,7 @@ export function LessonPage({ id }: { id: string }) {
   if (lesson.family === 'vowel') return <VowelLesson lesson={lesson} />
   if (lesson.id === READING_LESSON.id) return <ReadingLesson lesson={lesson} />
   if (lesson.family === 'syllable') return <LiveDeadLesson lesson={lesson} />
+  if (lesson.family === 'tone') return <ToneLessonPage lesson={lesson} />
   return <ConsonantLesson lesson={lesson} />
 }
 

@@ -4,7 +4,7 @@ import { updateStat, type ItemStat } from '../engine/srs'
 // All progress lives in one localStorage entry. Every access is wrapped in try/catch:
 // private mode or blocked storage must never break the app, it just won't remember.
 
-export type DrillId = 'class' | 'initial' | 'final' | 'sound' | 'vowelSound' | 'vowelLength' | 'liveDead'
+export type DrillId = 'class' | 'initial' | 'final' | 'sound' | 'vowelSound' | 'vowelLength' | 'liveDead' | 'toneSteps' | 'tone'
 /** A drill, or a mix of one family's drills. */
 export type DrillParam = DrillId | 'mix' | 'vmix'
 
@@ -21,6 +21,8 @@ export interface Settings {
   seconds: number
   /** Show the class color even when the question asks for the class. */
   colorInClassQuestions: boolean
+  /** Show class colours in "word → tone" questions. Off = like real text. */
+  colorInToneQuestions: boolean
   /** Calm mode: read the letter aloud after each answer (needs a Thai voice). */
   speakAfterAnswer: boolean
 }
@@ -31,23 +33,32 @@ export interface AppState {
   stats: Record<DrillId, Record<string, ItemStat>>
   rounds: RoundRecord[]
   settings: Settings
-  /** Words the user has checked (Phase 3). */
+  /** Words the user has checked in the word list. */
   verified: string[]
-  /** Times the tone table was opened (Phase 3). */
+  /** When the tone table was opened (ms since epoch). The aim is to need it less. */
   tableOpens: number[]
+  /** Latest results per tone lesson, newest last: '1' right, '0' wrong. */
+  toneLog: Record<string, string>
+  /** Tone lessons practised well enough to open the next one. Never taken back. */
+  tonesPassed: string[]
 }
 
 const KEY = 'thai-treeni:v1'
 const MAX_ROUNDS = 200
+const MAX_TABLE_OPENS = 1000
+/** Coming back within this time is the same look at the table, not a new one. */
+const SAME_LOOK_MS = 5000
 
 export const initialState = (): AppState => ({
   v: 1,
   lessonsDone: [],
-  stats: { class: {}, initial: {}, final: {}, sound: {}, vowelSound: {}, vowelLength: {}, liveDead: {} },
+  stats: { class: {}, initial: {}, final: {}, sound: {}, vowelSound: {}, vowelLength: {}, liveDead: {}, toneSteps: {}, tone: {} },
   rounds: [],
-  settings: { seconds: 5, colorInClassQuestions: false, speakAfterAnswer: true },
+  settings: { seconds: 5, colorInClassQuestions: false, colorInToneQuestions: true, speakAfterAnswer: true },
   verified: [],
   tableOpens: [],
+  toneLog: {},
+  tonesPassed: [],
 })
 
 /** Merge stored data over defaults so older saves gain new fields. */
@@ -118,6 +129,15 @@ export function recordAnswer(drill: DrillId, item: string, correct: boolean) {
 
 export function recordRound(round: RoundRecord) {
   setState((s) => ({ ...s, rounds: [...s.rounds, round].slice(-MAX_ROUNDS) }))
+}
+
+export function recordTableOpen() {
+  const now = Date.now()
+  setState((s) => (now - (s.tableOpens.at(-1) ?? 0) < SAME_LOOK_MS ? s : { ...s, tableOpens: [...s.tableOpens, now].slice(-MAX_TABLE_OPENS) }))
+}
+
+export function toggleVerified(thai: string) {
+  setState((s) => ({ ...s, verified: s.verified.includes(thai) ? s.verified.filter((t) => t !== thai) : [...s.verified, thai] }))
 }
 
 export function updateSettings(patch: Partial<Settings>) {

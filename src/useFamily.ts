@@ -1,8 +1,8 @@
 import type { Family } from './progress'
 import { useRoute } from './router'
 
-/** URL names of the three families (?osa=vokaalit). */
-export const FAMILY_SLUG: Record<Family, string> = { consonant: 'konsonantit', vowel: 'vokaalit', syllable: 'tavut' }
+/** URL names of the families (?osa=vokaalit). */
+export const FAMILY_SLUG: Record<Family, string> = { consonant: 'konsonantit', vowel: 'vokaalit', syllable: 'tavut', tone: 'toonit' }
 
 /** The family chosen in the URL, or the given default. */
 export function useFamily(fallback: Family): Family {

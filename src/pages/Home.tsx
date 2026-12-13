@@ -3,7 +3,20 @@ import { LessonItems } from '../components/LessonItems'
 import { CONSONANTS } from '../data/consonants'
 import { VOWEL_FORMS } from '../data/vowels'
 import { DRILL_FI } from '../i18n/fi'
-import { ALL_LESSONS, FAMILY_MIX, learnedForms, learnedLetters, lessonMastered, nextLesson, TARGET_ACCURACY, wordPool } from '../progress'
+import {
+  ALL_LESSONS,
+  FAMILY_MIX,
+  learnedForms,
+  learnedLetters,
+  lessonMastered,
+  lockedBy,
+  nextLesson,
+  TARGET_ACCURACY,
+  TONE_PASS,
+  tonePool,
+  toneProgress,
+  wordPool,
+} from '../progress'
 import { href } from '../router'
 import { useAppState, type AppState, type DrillParam } from '../storage/store'
 
@@ -27,14 +40,19 @@ export function Home() {
   const stats = useAppState((s) => s.stats)
   const letters = learnedLetters(done)
   const forms = learnedForms(done)
+  const tonesPassed = useAppState((s) => s.tonesPassed)
+  const toneLog = useAppState((s) => s.toneLog)
   const next = nextLesson(done)
+  const nextLocked = !!next && !!lockedBy(next, { lessonsDone: done, tonesPassed })
   const lastDone = [...ALL_LESSONS].reverse().find((l) => !l.optional && done.includes(l.id))
-  const needsPractice = lastDone && !lessonMastered(stats, lastDone)
+  const needsPractice = lastDone && !lessonMastered({ stats, tonesPassed }, lastDone)
+  const tones = lastDone && toneProgress(toneLog, lastDone.id)
   const total = overallScore(stats)
   const fastRounds: DrillParam[] = [
     ...(letters.length ? (['mix'] as const) : []),
     ...(forms.length ? (['vmix'] as const) : []),
     ...(wordPool(done).length ? (['liveDead'] as const) : []),
+    ...(tonePool(done).length ? (['tone'] as const) : []),
   ]
 
   return (
@@ -70,9 +88,16 @@ export function Home() {
           {needsPractice && (
             <div className="card stack">
               <h2>Harjoittele ensin</h2>
-              <p className="muted small">
-                Oppitunti ”{lastDone.title}” ei ole vielä vakiintunut (tavoite {Math.round(TARGET_ACCURACY * 100)} % oikein).
-              </p>
+              {lastDone.family === 'tone' ? (
+                <p className="muted small">
+                  ”{lastDone.title}”: tavoite on {TONE_PASS.right} oikein viimeisestä {TONE_PASS.answers} vastauksesta{tones!.n > 0 && ` – nyt ${tones!.ok} / ${tones!.n}`}.
+                  {next && ` Sitten aukeaa ”${next.title}”.`}
+                </p>
+              ) : (
+                <p className="muted small">
+                  Oppitunti ”{lastDone.title}” ei ole vielä vakiintunut (tavoite {Math.round(TARGET_ACCURACY * 100)} % oikein).
+                </p>
+              )}
               <LessonItems lesson={lastDone} />
               <a
                 className="btn primary block"
@@ -82,7 +107,7 @@ export function Home() {
               </a>
             </div>
           )}
-          {next && (
+          {next && !nextLocked && (
             <div className="card stack">
               <h2>Seuraava oppitunti</h2>
               <LessonItems lesson={next} size="2rem" />
@@ -97,7 +122,7 @@ export function Home() {
               <p className="muted small">20 nopeaa kysymystä siitä, mitä olet jo oppinut.</p>
               {fastRounds.map((d, i) => (
                 <a key={d} className={`btn block ${i === 0 && !next ? 'primary' : ''}`} href={href('harjoitus', { drill: d, mode: 'fast', pool: 'done' })}>
-                  {d === 'mix' ? 'Konsonantit' : DRILL_FI[d]}
+                  {d === 'mix' ? 'Konsonantit' : d === 'tone' ? 'Toonit' : DRILL_FI[d]}
                 </a>
               ))}
             </div>
@@ -123,7 +148,7 @@ export function Home() {
           {!next && (
             <div className="card stack">
               <h2>Kaikki oppitunnit käyty 🎉</h2>
-              <p className="muted small">Seuraavaksi: toonien päättely (vaihe 3, tulossa).</p>
+              <p className="muted small">Nyt ratkaisee toisto: pari pikakierrosta päivässä pitää luokat ja toonit mielessä.</p>
             </div>
           )}
         </>

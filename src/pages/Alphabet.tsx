@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { ClassTag, Letter } from '../components/common'
-import { FamilyTabs } from '../components/FamilyTabs'
-import { useFamily } from '../useFamily'
+import { Tabs } from '../components/FamilyTabs'
 import { LetterCard } from '../components/LetterCard'
+import { CountedToneTable, TableOpens } from '../components/tones'
 import { VowelCard, VowelFormText } from '../components/VowelCard'
 import { CONSONANTS } from '../data/consonants'
 import type { Consonant } from '../data/types'
 import { VOWEL_FORMS, type VowelForm } from '../data/vowels'
+import { useRoute } from '../router'
+import { WordList } from './WordList'
 
 const SECTIONS: { title: string; pick: (c: Consonant) => boolean; cls: Consonant['cls'] }[] = [
   { title: 'Keskiluokka · 9', cls: 'mid', pick: (c) => c.cls === 'mid' },
@@ -22,17 +24,37 @@ const VOWEL_SECTIONS: { title: string; pick: (f: VowelForm) => boolean }[] = [
   { title: 'Muoto loppukonsonantin kanssa', pick: (f) => f.withFinal },
 ]
 
+const TABS = [
+  { slug: 'konsonantit', label: 'Konsonantit' },
+  { slug: 'vokaalit', label: 'Vokaalit' },
+  { slug: 'toonit', label: 'Toonit' },
+  { slug: 'sanat', label: 'Sanat' },
+]
+
+/** Everything to look up: letters, vowels, the tone table and the word list. */
 export function Alphabet() {
   const [open, setOpen] = useState<{ kind: 'letter' | 'vowel'; id: string } | null>(null)
-  const family = useFamily('consonant')
+  const [now] = useState(() => Date.now())
+  const { query } = useRoute()
+  const tab = TABS.find((t) => t.slug === query.get('osa'))?.slug ?? 'konsonantit'
   return (
     <div className="page">
       <div className="topbar">
-        <h1>Aakkoset</h1>
+        <h1>Taulukot</h1>
       </div>
-      <FamilyTabs page="aakkoset" current={family} families={['consonant', 'vowel']} />
+      <Tabs page="aakkoset" current={tab} tabs={TABS} />
 
-      {family === 'consonant' ? (
+      {tab === 'sanat' && <WordList />}
+      {tab === 'toonit' && (
+        <>
+          <div className="card stack">
+            <h2>Kaikki toonisäännöt</h2>
+            <CountedToneTable />
+          </div>
+          <TableOpens now={now} />
+        </>
+      )}
+      {tab === 'konsonantit' && (
         <>
           <p className="muted small">Kaikki 44 konsonanttia luokittain. Himmeät ovat harvinaisia tai vanhentuneita. Napauta kirjainta.</p>
           {SECTIONS.map((s) => (
@@ -50,7 +72,8 @@ export function Alphabet() {
             </section>
           ))}
         </>
-      ) : (
+      )}
+      {tab === 'vokaalit' && (
         <>
           <p className="muted small">Merkki ◌ näyttää konsonantin paikan. Napauta vokaalia nähdäksesi esimerkit.</p>
           {VOWEL_SECTIONS.map((s) => (

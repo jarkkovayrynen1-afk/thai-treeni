@@ -36,7 +36,7 @@ export function Settings() {
             </button>
           ))}
         </div>
-        <p className="small muted">”Äänne → kirjaimet” -kysymyksissä saat 3 sekuntia lisää.</p>
+        <p className="small muted">”Äänne → kirjaimet”- ja toonikysymyksissä saat 3 sekuntia lisää.</p>
       </section>
 
       <section className="card stack">
@@ -47,6 +47,14 @@ export function Settings() {
             <span className="small muted">Pois päältä kirjain on kysymyksessä harmaa, jotta luokka pitää oikeasti muistaa. Väri tulee näkyviin heti vastauksen jälkeen.</span>
           </span>
           <input type="checkbox" checked={settings.colorInClassQuestions} onChange={(e) => updateSettings({ colorInClassQuestions: e.target.checked })} />
+        </label>
+        <label className="switch">
+          <span>
+            <b>Näytä luokan väri toonikysymyksissä</b>
+            <br />
+            <span className="small muted">Koskee harjoitusta ”Sana → tooni”. Kun toonit sujuvat, ota väri pois: oikeassa tekstissäkään sitä ei ole.</span>
+          </span>
+          <input type="checkbox" checked={settings.colorInToneQuestions} onChange={(e) => updateSettings({ colorInToneQuestions: e.target.checked })} />
         </label>
       </section>
 

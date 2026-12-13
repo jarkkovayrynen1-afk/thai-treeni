@@ -7,6 +7,7 @@ import { liveDeadReason } from '../src/engine/liveDead'
 import { parseRom } from '../src/engine/paiboon'
 import { analyzeSpelling } from '../src/engine/spelling'
 import { resolvePool } from '../src/progress'
+import { initialState } from '../src/storage/store'
 
 const WORD = new Map(WORDS.map((w) => [w.thai, w]))
 const TONE_MARKS = /[่-๋]/g
@@ -99,7 +100,7 @@ describe('phase 2 questions', () => {
     let s = 7
     return () => (s = (s * 1664525 + 1013904223) % 2 ** 32) / 2 ** 32
   })()
-  const stats = (): Stats => ({ class: {}, initial: {}, final: {}, sound: {}, vowelSound: {}, vowelLength: {}, liveDead: {} })
+  const stats = (): Stats => initialState().stats
   const forms = VOWEL_FORMS.filter((f) => f.drillable).map((f) => f.id)
 
   it('offer 4 unique vowel sounds including the answer and its length partner', () => {

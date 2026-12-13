@@ -4,8 +4,9 @@ import { WORDS } from '../src/data/words'
 import { ALSO_RIGHT, makeQuestion, type Stats } from '../src/drills/questions'
 import { knownSyllables, rolesFor, syllableRoles } from '../src/engine/roles'
 import { pickThaiVoice } from '../src/speech/speak'
+import { initialState } from '../src/storage/store'
 
-const stats = (): Stats => ({ class: {}, initial: {}, final: {}, sound: {}, vowelSound: {}, vowelLength: {}, liveDead: {} })
+const stats = (): Stats => initialState().stats
 const rng = (() => {
   let s = 11
   return () => (s = (s * 1664525 + 1013904223) % 2 ** 32) / 2 ** 32

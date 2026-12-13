@@ -1,10 +1,11 @@
 import { consonant, CONSONANT_BY_CHAR } from '../data/consonants'
 import type { ThaiTerm } from '../data/lessons'
 import type { ConsonantClass } from '../data/types'
-import { CLASS_FI, CLASS_SHAPE, LOW_KIND_FI } from '../i18n/fi'
+import { CLASS_FI, CLASS_LONG_FI, CLASS_SHAPE, LOW_KIND_FI } from '../i18n/fi'
 import { href, useRoute } from '../router'
 import { type CharRole, rolesFor } from '../engine/roles'
 import { missingVoiceHelp, speak, useThaiVoice } from '../speech/speak'
+import { useAppState } from '../storage/store'
 import { hideToast, showToast, useToast } from '../toast'
 
 /**
@@ -90,11 +91,13 @@ const TONE_MARK_NAME: Record<string, string> = { '่': 'ไม้เอก máa
 
 /**
  * Explains any tone marks in the Thai shown nearby, so a beginner never meets ◌่ ◌้
- * without knowing what they are. Renders nothing when there are none.
+ * without knowing what they are. Renders nothing when there are none, or once the tone
+ * mark lesson (t-2) has been done.
  */
 export function ToneMarkNote({ texts, compact = false }: { texts: string[]; compact?: boolean }) {
+  const taught = useAppState((s) => s.lessonsDone.includes('t-2'))
   const marks = [...new Set(texts.join('').match(/[่-๋]/g) ?? [])]
-  if (!marks.length) return null
+  if (!marks.length || taught) return null
   const shown = marks.map((m) => `◌${m}`).join(' ')
   const names = marks.map((m) => TONE_MARK_NAME[m]).join(', ')
   // RichText keeps every Thai bit (◌่, ไม้เอก) inside .th, which gives it room to breathe.
@@ -119,12 +122,13 @@ export function TermLine({ term }: { term: ThaiTerm }) {
   )
 }
 
-export function ClassTag({ cls, letter }: { cls: ConsonantClass; letter?: string }) {
+/** `long` says "korkea luokka" instead of "korkea": needed wherever tones are shown too. */
+export function ClassTag({ cls, letter, long = false }: { cls: ConsonantClass; letter?: string; long?: boolean }) {
   const kind = letter ? consonant(letter).lowKind : undefined
   return (
     <span className={`class-tag ${cls}`}>
       <span aria-hidden>{CLASS_SHAPE[cls]}</span>
-      {CLASS_FI[cls]}
+      {(long ? CLASS_LONG_FI : CLASS_FI)[cls]}
       {kind ? ` · ${LOW_KIND_FI[kind]}` : ''}
     </span>
   )
@@ -179,7 +183,7 @@ const TABS = [
   { path: '', label: 'Koti', ico: '⌂' },
   { path: 'oppitunnit', label: 'Opi', ico: 'ก' },
   { path: 'harjoittele', label: 'Harjoittele', ico: '◎' },
-  { path: 'aakkoset', label: 'Aakkoset', ico: '▦' },
+  { path: 'aakkoset', label: 'Taulukot', ico: '▦' },
   { path: 'tilastot', label: 'Tilastot', ico: '▤' },
 ]
 

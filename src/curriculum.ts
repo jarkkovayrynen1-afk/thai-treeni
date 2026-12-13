@@ -1,9 +1,11 @@
 import { CONSONANT_BY_CHAR } from './data/consonants'
 import { LESSONS, SYLLABLE_LESSONS, VOWEL_LESSONS } from './data/lessons'
+import { STAGE_OF_BRANCH, TONE_LESSONS, type ToneStage } from './data/toneLessons'
 import type { Word } from './data/types'
 import { vowelForm } from './data/vowels'
 import { WORDS } from './data/words'
 import { analyzeSpelling } from './engine/spelling'
+import { toneBranch } from './engine/tone'
 
 // What each lesson teaches and what each word needs. Drills may only ask about things
 // from lessons the learner has gone through; tests/curriculum.test.ts proves it for
@@ -18,6 +20,7 @@ import { analyzeSpelling } from './engine/spelling'
  * - karan: a letter silenced by ◌์ (สัตว์)
  * - live-dead: the rule itself, including that tone marks do not matter
  * - odd-length: spoken shorter or longer than written (ต้อง, ได้) — taught nowhere yet
+ * - tone:t-1 …: the tone rules of one tone lesson (not needed for reading a word)
  */
 export type Skill =
   | `letter:${string}`
@@ -29,11 +32,13 @@ export type Skill =
   | 'karan'
   | 'live-dead'
   | 'odd-length'
+  | `tone:${ToneStage}`
 
 const RULES_TAUGHT: Record<string, Skill[]> = {
   'lows-1': ['ho-nam'],
   'ld-1': ['live-dead'],
   'ld-2': ['cluster', 'silent-r', 'karan', 'o-nam'],
+  ...Object.fromEntries(TONE_LESSONS.map((l) => [l.id, [`tone:${l.id}` as Skill]])),
 }
 
 export function taughtSkills(lessonsDone: readonly string[]): Set<Skill> {
@@ -41,7 +46,7 @@ export function taughtSkills(lessonsDone: readonly string[]): Set<Skill> {
   return new Set<Skill>([
     ...LESSONS.filter((l) => done.has(l.id)).flatMap((l) => l.letters.map((c): Skill => `letter:${c}`)),
     ...VOWEL_LESSONS.filter((l) => done.has(l.id)).flatMap((l) => l.forms.map((f): Skill => `vowel:${f}`)),
-    ...[...LESSONS, ...SYLLABLE_LESSONS].filter((l) => done.has(l.id)).flatMap((l) => RULES_TAUGHT[l.id] ?? []),
+    ...[...LESSONS, ...SYLLABLE_LESSONS, ...TONE_LESSONS].filter((l) => done.has(l.id)).flatMap((l) => RULES_TAUGHT[l.id] ?? []),
   ])
 }
 
@@ -89,6 +94,9 @@ const SKILLS_BY_WORD = new Map(WORDS.map((w) => [w.thai, wordSkills(w)]))
 
 /** Is everything in this word something the learner has already been taught? */
 export const isReadable = (thai: string, taught: ReadonlySet<Skill>): boolean => SKILLS_BY_WORD.get(thai)!.every((s) => taught.has(s))
+
+/** The tone lesson that teaches the rule this word's tone comes from. */
+export const toneStageOf = (word: Word): ToneStage => STAGE_OF_BRANCH[toneBranch(word)]
 
 /** Words that use a reading rule this lesson teaches (for "practise these"). */
 export function wordsForLesson(lessonId: string): string[] {
