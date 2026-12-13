@@ -30,8 +30,8 @@ export const FINAL_LABEL: Record<FinalSound, string> = {
   ng: '-ng',
   n: '-n',
   m: '-m',
-  y: '-i (y)',
-  w: '-o (w)',
+  y: '-i',
+  w: '-o / -u',
 }
 
 export const DRILL_FI: Record<DrillParam, string> = {

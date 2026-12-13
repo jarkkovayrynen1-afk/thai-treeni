@@ -25,6 +25,8 @@ export interface SpellingAnalysis {
   final?: string
   /** Vowel written before the consonant (เ แ โ ใ ไ), or ''. */
   pre: string
+  /** Vowel signs written after the onset, without the final consonant. */
+  body: string
   /**
    * Vowel length where the spelling decides it reliably (open syllables and unmarked
    * dead syllables). Undefined elsewhere: spoken length often differs in live syllables.
@@ -129,6 +131,7 @@ export function analyzeSpelling(thai: string): SpellingAnalysis {
     coda,
     ...(final ? { final } : {}),
     pre,
+    body,
     ...(len ? { len } : {}),
     live,
     cls,

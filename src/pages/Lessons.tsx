@@ -2,7 +2,7 @@ import { ClassTag, ThaiText, ToneMarkNote } from '../components/common'
 import { LessonItems } from '../components/LessonItems'
 import { FamilyTabs } from '../components/FamilyTabs'
 import { useFamily } from '../useFamily'
-import { LESSONS, LIVE_DEAD_LESSON, MNEMONIC, VOWEL_LESSONS, type Lesson } from '../data/lessons'
+import { LESSONS, MNEMONIC, SYLLABLE_LESSONS, VOWEL_LESSONS, type Lesson } from '../data/lessons'
 import { ALL_LESSONS, lessonMastered, lessonScore, nextLesson, type AnyLesson } from '../progress'
 import { href } from '../router'
 import { useAppState } from '../storage/store'
@@ -64,6 +64,7 @@ export function Lessons() {
               {(g.cls === 'mid' || g.cls === 'high') && (
                 <div className="mnemonic" style={{ borderColor: `var(--${g.cls})` }}>
                   <ThaiText text={MNEMONIC[g.cls].thai} className="mn-thai" />
+                  <div className="small">{MNEMONIC[g.cls].rom}</div>
                   <div className="small muted">{MNEMONIC[g.cls].fi}</div>
                   <ToneMarkNote texts={[MNEMONIC[g.cls].thai]} compact />
                 </div>
@@ -91,7 +92,9 @@ export function Lessons() {
         <>
           <p className="muted small">Jokainen tavu on joko elävä tai kuollut. Se on toonisääntöjen toinen pala – luokan jälkeen.</p>
           <section className="stack">
-            <LessonRow lesson={lessonById(LIVE_DEAD_LESSON.id)} />
+            {SYLLABLE_LESSONS.map((l) => (
+              <LessonRow key={l.id} lesson={lessonById(l.id)} />
+            ))}
           </section>
         </>
       )}

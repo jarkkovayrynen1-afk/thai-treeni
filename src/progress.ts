@@ -1,5 +1,5 @@
-import { CONSONANT_BY_CHAR } from './data/consonants'
-import { LESSON_BY_ID, LESSONS, LIVE_DEAD_LESSON, VOWEL_LESSON_BY_ID, VOWEL_LESSONS } from './data/lessons'
+import { isReadable, taughtSkills, wordsForLesson } from './curriculum'
+import { LESSON_BY_ID, LESSONS, SYLLABLE_LESSONS, VOWEL_LESSON_BY_ID, VOWEL_LESSONS } from './data/lessons'
 import { FORM_BY_ID } from './data/vowels'
 import { WORDS } from './data/words'
 import type { AppState, DrillId, DrillParam } from './storage/store'
@@ -31,7 +31,7 @@ export interface AnyLesson {
 export const ALL_LESSONS: AnyLesson[] = [
   ...LESSONS.map((l) => ({ id: l.id, title: l.title, family: 'consonant' as const, optional: l.optional, items: l.letters })),
   ...VOWEL_LESSONS.map((l) => ({ id: l.id, title: l.title, family: 'vowel' as const, optional: l.optional, items: l.forms })),
-  { id: LIVE_DEAD_LESSON.id, title: LIVE_DEAD_LESSON.title, family: 'syllable', items: [] },
+  ...SYLLABLE_LESSONS.map((l) => ({ id: l.id, title: l.title, family: 'syllable' as const, items: [] })),
 ]
 
 /** Letters from every lesson the user has gone through, in lesson order. */
@@ -46,17 +46,32 @@ export function learnedForms(lessonsDone: readonly string[]): string[] {
   return drillableForms(VOWEL_LESSONS.filter((l) => lessonsDone.includes(l.id)).flatMap((l) => l.forms))
 }
 
-const MIN_WORD_POOL = 20
+/** The live/dead drill opens once there are this many words of each kind to ask about. */
+const MIN_WORDS_PER_KIND = 4
+
+const enoughToDrill = (words: readonly string[]): boolean =>
+  (['live', 'dead'] as const).every((kind) => WORDS.filter((w) => w.live === kind && words.includes(w.thai)).length >= MIN_WORDS_PER_KIND)
 
 /**
- * Words for the live/dead drill: only ones written with letters you have learned,
- * once there are enough of them; before that, the whole list.
+ * Words for the live/dead drill: only words in which every letter, vowel shape and
+ * reading rule has been taught. Empty until there are enough of them — the drill stays
+ * closed rather than asking about something the learner has not met.
  */
 export function wordPool(lessonsDone: readonly string[]): string[] {
-  const known = new Set(learnedLetters(lessonsDone))
-  const readable = WORDS.filter((w) => [...w.thai].every((ch) => !CONSONANT_BY_CHAR.has(ch) || known.has(ch))).map((w) => w.thai)
-  return readable.length >= MIN_WORD_POOL ? readable : WORDS.map((w) => w.thai)
+  const taught = taughtSkills(lessonsDone)
+  if (!taught.has('live-dead')) return []
+  const readable = WORDS.filter((w) => isReadable(w.thai, taught)).map((w) => w.thai)
+  return enoughToDrill(readable) ? readable : []
 }
+
+/** The next letter or vowel lesson: what to do when the syllable drill is still closed. */
+export function nextReadingLesson(lessonsDone: readonly string[]): AnyLesson | undefined {
+  return ALL_LESSONS.find((l) => l.family !== 'syllable' && !l.optional && !lessonsDone.includes(l.id))
+}
+
+/** Everything taught so far in a family: where drills take their answer options from. */
+export const learnedItems = (lessonsDone: readonly string[], family: Family): string[] =>
+  family === 'consonant' ? learnedLetters(lessonsDone) : family === 'vowel' ? learnedForms(lessonsDone) : wordPool(lessonsDone)
 
 /** Combined attempts / correct for some items across the chosen drills. */
 export function itemsScore(stats: AppState['stats'], items: readonly string[], drills: readonly DrillId[]) {
@@ -109,6 +124,9 @@ export function resolvePool(spec: string | null, lessonsDone: readonly string[],
     const id = spec.slice(7)
     if (family === 'consonant') return LESSON_BY_ID.get(id)?.letters ?? []
     if (family === 'vowel') return drillableForms(VOWEL_LESSON_BY_ID.get(id)?.forms ?? [])
+    const readable = wordPool(lessonsDone)
+    const practised = wordsForLesson(id).filter((w) => readable.includes(w))
+    return enoughToDrill(practised) ? practised : readable
   }
   if (family === 'vowel') return learnedForms(lessonsDone)
   if (family === 'syllable') return wordPool(lessonsDone)

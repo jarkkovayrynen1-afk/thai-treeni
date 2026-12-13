@@ -20,7 +20,7 @@ export const CONSONANTS: Consonant[] = [
   { char: 'ฎ', name: 'ชฎา', nameRom: 'chá-daa', nameFi: 'tanssijan kruunu', cls: 'mid', initial: 'd', final: 't', freq: 'rare', usage: 'Esim. กฎหมาย gòt-mǎai (laki).' },
   { char: 'ฏ', name: 'ปฏัก', nameRom: 'bpà-dtàk', nameFi: 'keihäs', cls: 'mid', initial: 'dt', final: 't', freq: 'rare', usage: 'Esim. ปฏิทิน bpà-dtì-tin (kalenteri) ja ปรากฏ bpraa-gòt (ilmestyä).' },
   { char: 'ฐ', name: 'ฐาน', nameRom: 'tǎan', nameFi: 'jalusta', cls: 'high', initial: 't', final: 't', freq: 'rare', usage: 'Esim. รัฐบาล rát-tà-baan (hallitus).' },
-  { char: 'ฑ', name: 'มณโฑ', nameRom: 'mon-too', nameFi: 'Montho (tarinan hahmo)', cls: 'low', lowKind: 'paired', initial: 't', initialNote: 'joskus d, esim. บัณฑิต ban-dìt', final: 't', freq: 'rare', usage: 'Esim. บัณฑิต ban-dìt (valmistunut – tässä ääntyy d).' },
+  { char: 'ฑ', name: 'มณโฑ', nameRom: 'mon-too', nameFi: 'Montho (tarinan hahmo)', cls: 'low', lowKind: 'paired', initial: 't', initialNote: 't + henkäys (th), joissain sanoissa d', final: 't', freq: 'rare', usage: 'Esim. บัณฑิต ban-dìt (valmistunut – tässä ääntyy d).' },
   { char: 'ฒ', name: 'ผู้เฒ่า', nameRom: 'pûu-tâo', nameFi: 'vanhus', cls: 'low', lowKind: 'paired', initial: 't', final: 't', freq: 'rare', usage: 'Esim. วัฒนธรรม wát-tá-ná-tam (kulttuuri) ja ผู้เฒ่า pûu-tâo (vanhus).' },
   { char: 'ณ', name: 'เณร', nameRom: 'neen', nameFi: 'noviisimunkki', cls: 'low', lowKind: 'sonorant', initial: 'n', final: 'n', freq: 'common' },
   { char: 'ด', name: 'เด็ก', nameRom: 'dèk', nameFi: 'lapsi', cls: 'mid', initial: 'd', final: 't', freq: 'common' },
@@ -44,9 +44,9 @@ export const CONSONANTS: Consonant[] = [
   { char: 'ศ', name: 'ศาลา', nameRom: 'sǎa-laa', nameFi: 'paviljonki', cls: 'high', initial: 's', final: 't', freq: 'common' },
   { char: 'ษ', name: 'ฤๅษี', nameRom: 'rʉʉ-sǐi', nameFi: 'erakko', cls: 'high', initial: 's', final: 't', freq: 'common' },
   { char: 'ส', name: 'เสือ', nameRom: 'sʉ̌ʉa', nameFi: 'tiikeri', cls: 'high', initial: 's', final: 't', freq: 'common' },
-  { char: 'ห', name: 'หีบ', nameRom: 'hìip', nameFi: 'arkku', cls: 'high', initial: 'h', initialNote: 'h – mutta ห นำ (hɔ̌ɔ nam) -sanoissa, kuten หมา mǎa, ห on äänetön', final: null, freq: 'common' },
+  { char: 'ห', name: 'หีบ', nameRom: 'hìip', nameFi: 'arkku', cls: 'high', initial: 'h', initialNote: 'kuin suomen h. Joissain sanoissa äänetön, esim. หมา mǎa – siitä oma selitys myöhemmin', final: null, freq: 'common' },
   { char: 'ฬ', name: 'จุฬา', nameRom: 'jù-laa', nameFi: 'tähtileija', cls: 'low', lowKind: 'sonorant', initial: 'l', final: 'n', freq: 'common', usage: 'Yleisissä sanoissa kuten นาฬิกา naa-lí-gaa (kello) ja กีฬา gii-laa (urheilu).' },
-  { char: 'อ', name: 'อ่าง', nameRom: 'àang', nameFi: 'vati, allas', cls: 'mid', initial: '', initialNote: 'äänetön – kantaa vokaalia', final: null, freq: 'common' },
+  { char: 'อ', name: 'อ่าง', nameRom: 'àang', nameFi: 'vati, allas', cls: 'mid', initial: '', initialNote: 'ei omaa ääntä: tavu alkaa suoraan vokaalilla', final: null, freq: 'common' },
   { char: 'ฮ', name: 'นกฮูก', nameRom: 'nók-hûuk', nameFi: 'pöllö', cls: 'low', lowKind: 'paired', initial: 'h', final: null, freq: 'common' },
 ]
 

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import { taughtSkills } from '../src/curriculum'
 import { CONSONANTS } from '../src/data/consonants'
 import { exampleFor } from '../src/drills/examples'
 import { analyzeSpelling } from '../src/engine/spelling'
+import { ALL_LESSONS } from '../src/progress'
 
 describe('feedback example words', () => {
   it.each(CONSONANTS.filter((c) => c.freq === 'common'))('$char: examples really show the letter in place', (c) => {
@@ -20,4 +22,10 @@ describe('feedback example words', () => {
   it('prefers words without tone marks', () => {
     expect(exampleFor('ท', 'final')?.thai).toBe('บาท')
   })
+})
+
+it('never shows an example that needs a rule taught later', () => {
+  // ต ends only สัตว์ in the list, and ◌์ is taught in the last lesson.
+  expect(exampleFor('ต', 'final')).toBeUndefined()
+  expect(exampleFor('ต', 'final', taughtSkills(ALL_LESSONS.map((l) => l.id)))?.thai).toBe('สัตว์')
 })

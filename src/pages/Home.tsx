@@ -1,10 +1,9 @@
 import { ClassTag } from '../components/common'
 import { LessonItems } from '../components/LessonItems'
 import { CONSONANTS } from '../data/consonants'
-import { LIVE_DEAD_LESSON } from '../data/lessons'
 import { VOWEL_FORMS } from '../data/vowels'
 import { DRILL_FI } from '../i18n/fi'
-import { ALL_LESSONS, FAMILY_MIX, learnedForms, learnedLetters, lessonMastered, nextLesson, TARGET_ACCURACY } from '../progress'
+import { ALL_LESSONS, FAMILY_MIX, learnedForms, learnedLetters, lessonMastered, nextLesson, TARGET_ACCURACY, wordPool } from '../progress'
 import { href } from '../router'
 import { useAppState, type AppState, type DrillParam } from '../storage/store'
 
@@ -35,7 +34,7 @@ export function Home() {
   const fastRounds: DrillParam[] = [
     ...(letters.length ? (['mix'] as const) : []),
     ...(forms.length ? (['vmix'] as const) : []),
-    ...(done.includes(LIVE_DEAD_LESSON.id) ? (['liveDead'] as const) : []),
+    ...(wordPool(done).length ? (['liveDead'] as const) : []),
   ]
 
   return (

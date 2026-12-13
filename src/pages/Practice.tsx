@@ -6,7 +6,7 @@ import { VowelFormText } from '../components/VowelCard'
 import { LIVE_DEAD_LESSON } from '../data/lessons'
 import { drillApplies } from '../drills/questions'
 import { DRILL_FI } from '../i18n/fi'
-import { ALL_LESSONS, drillsOf, resolvePool, type Family } from '../progress'
+import { ALL_LESSONS, drillsOf, nextReadingLesson, resolvePool, type Family } from '../progress'
 import { href } from '../router'
 import { useAppState, type DrillParam } from '../storage/store'
 
@@ -38,8 +38,12 @@ export function Practice() {
   const lastFamily = ALL_LESSONS.find((l) => l.id === done[done.length - 1])?.family ?? 'consonant'
   const family = useFamily(lastFamily)
   const [mode, setMode] = useState<'calm' | 'fast'>('calm')
-  const unlocked = family !== 'syllable' || done.includes(LIVE_DEAD_LESSON.id)
-  const pool = unlocked ? resolvePool('done', done, family) : []
+  const pool = resolvePool('done', done, family)
+  // The syllable drill needs its rule lesson and enough letters and vowels to read words.
+  const missing = family === 'syllable' && done.includes(LIVE_DEAD_LESSON.id) ? nextReadingLesson(done) : undefined
+  const empty = missing
+    ? { text: 'Tämä harjoitus kysyy vain tavuja, joiden kaikki kirjaimet, vokaalit ja säännöt olet jo käynyt läpi. Niitä ei ole vielä tarpeeksi. Jatka seuraavasta oppitunnista:', lesson: missing.id }
+    : EMPTY[family]
 
   return (
     <div className="page">
@@ -50,9 +54,9 @@ export function Practice() {
 
       {pool.length === 0 ? (
         <div className="card stack">
-          <p>{EMPTY[family].text}</p>
-          <a className="btn primary" href={href(`oppitunti/${EMPTY[family].lesson}`)}>
-            {ALL_LESSONS.find((l) => l.id === EMPTY[family].lesson)!.title}
+          <p>{empty.text}</p>
+          <a className="btn primary" href={href(`oppitunti/${empty.lesson}`)}>
+            {ALL_LESSONS.find((l) => l.id === empty.lesson)!.title}
           </a>
         </div>
       ) : (

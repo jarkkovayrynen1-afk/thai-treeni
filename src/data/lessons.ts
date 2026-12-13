@@ -31,8 +31,8 @@ export const LESSONS: Lesson[] = [
 export const LESSON_BY_ID: ReadonlyMap<string, Lesson> = new Map(LESSONS.map((l) => [l.id, l]))
 
 export const MNEMONIC = {
-  mid: { thai: 'ไก่ จิก เด็ก ตาย บน ปาก โอ่ง', fi: 'Kana nokkii lasta, joka kuolee saviruukun suulle.', letters: 'กจดตบปอ' },
-  high: { thai: 'ผี ฝาก ถุง ข้าว สาร ให้ ฉัน', fi: 'Aave antaa minulle säilöön pussillisen riisiä.', letters: 'ผฝถขสหฉ' },
+  mid: { thai: 'ไก่ จิก เด็ก ตาย บน ปาก โอ่ง', rom: 'gài jìk dèk dtaai bon bpàak òong', fi: 'Kana nokkii lasta, joka kuolee saviruukun suulle.', letters: 'กจดตบปอ' },
+  high: { thai: 'ผี ฝาก ถุง ข้าว สาร ให้ ฉัน', rom: 'pǐi fàak tǔng kâao sǎan hâi chǎn', fi: 'Aave antaa minulle säilöön pussillisen riisiä.', letters: 'ผฝถขสหฉ' },
 } as const
 
 /** A Thai name for something, always shown with its reading and meaning. */
@@ -65,7 +65,7 @@ export const INTROS: Record<string, ClassIntro> = {
     term: { thai: 'อักษรกลาง', rom: 'àk-sɔ̌ɔn glaang', fi: 'keskiluokan kirjaimet' },
     paragraphs: [
       'Thai on tonaalinen kieli: jokainen tavu lausutaan yhdellä viidestä sävelkulusta eli toonista, ja tooni muuttaa merkityksen. มา maa = tulla, ม้า máa = hevonen, หมา mǎa = koira.',
-      'Thain 44 konsonanttia jakautuvat kolmeen luokkaan. Luokka ratkaisee yhdessä toonimerkin ja tavun tyypin kanssa, millä toonilla tavu lausutaan.',
+      'Thain 44 konsonanttia jakautuvat kolmeen luokkaan. Luokka on yksi niistä asioista, jotka kertovat, millä toonilla tavu lausutaan.',
       'Keskiluokassa on vain 9 kirjainta, joten se opetellaan ensin. Muistisäännön jokainen sana alkaa keskiluokan kirjaimella.',
     ],
     classLine: 'Keskiluokka näkyy sovelluksessa aina tällä värillä ja merkillä:',
@@ -102,7 +102,7 @@ export const INTROS: Record<string, ClassIntro> = {
 export const SOUND_HINT: Record<string, string> = {
   g: 'kuin suomen k, ilman henkäystä',
   k: 'k + henkäys (kh)',
-  ng: 'kuin sanassa kenkä – myös sanan alussa',
+  ng: 'kuin sanassa kengät – myös sanan alussa',
   j: 'kuin tj, ilman henkäystä',
   ch: 'tš + henkäys',
   s: 'kuin suomen s',
@@ -127,11 +127,11 @@ export const FINAL_HINT: Record<string, string> = {
   k: 'katkeava k, ei henkäystä',
   t: 'katkeava t, ei henkäystä',
   p: 'katkeava p, ei henkäystä',
-  ng: 'ng',
+  ng: 'kuin sanassa kengät',
   n: 'kuin suomen n',
   m: 'kuin suomen m',
-  y: 'i-liuku: ai, ɔɔi, ui',
-  w: 'o/u-liuku: ao, ɛɛo, iu',
+  y: 'kuin i: ai, ɔɔi, ui',
+  w: 'kuin o tai u: ao, ɛɛo, iu',
 }
 
 // ── Phase 2: vowels and live/dead syllables
@@ -206,4 +206,66 @@ export const VOWEL_LESSONS: VowelLesson[] = [
 
 export const VOWEL_LESSON_BY_ID: ReadonlyMap<string, VowelLesson> = new Map(VOWEL_LESSONS.map((l) => [l.id, l]))
 
+// ── Syllable lessons: rules for reading whole words
+
 export const LIVE_DEAD_LESSON = { id: 'ld-1', title: 'Elävä ja kuollut tavu' } as const
+export const READING_LESSON = { id: 'ld-2', title: 'Yhtymät ja äänettömät kirjaimet' } as const
+export const SYLLABLE_LESSONS = [LIVE_DEAD_LESSON, READING_LESSON]
+
+export interface ReadingRule {
+  heading: string
+  term?: ThaiTerm
+  paragraphs: string[]
+  /** Words from the checked list, each with what to notice in it. */
+  words: { thai: string; note: string }[]
+}
+
+/** The pages of READING_LESSON. Words that need these rules are not drilled before it. */
+export const READING_RULES: ReadingRule[] = [
+  {
+    heading: 'Kaksi konsonanttia tavun alussa',
+    paragraphs: [
+      'Tavu voi alkaa kahdella konsonantilla, kuten suomessa sanat ”plussa” ja ”kruunu”. Toinen niistä on aina ร, ล tai ว.',
+      'Luokan ratkaisee ensimmäinen konsonantti.',
+    ],
+    words: [
+      { thai: 'ปลา', note: 'ป + ล = bpl. Luokka tulee kirjaimesta ป: keski.' },
+      { thai: 'ครู', note: 'ค + ร = kr. Luokka tulee kirjaimesta ค: matala.' },
+      { thai: 'ขวา', note: 'ข + ว = kw. Luokka tulee kirjaimesta ข: korkea.' },
+    ],
+  },
+  {
+    heading: 'Merkki ◌์ vaientaa kirjaimen',
+    term: { thai: 'การันต์', rom: 'gaa-ran', fi: 'vaiennettu kirjain' },
+    paragraphs: [
+      'Kun kirjaimen päällä on merkki ◌์, kirjainta ei lausuta lainkaan. Näitä on lähinnä lainasanoissa, joissa vanha kirjoitusasu on säilynyt.',
+      'Sovelluksessa äänetön kirjain piirretään pelkkänä ääriviivana. Kun etsit tavun loppukonsonanttia, hyppää sen yli.',
+    ],
+    words: [
+      { thai: 'สัตว์', note: 'ว์ on äänetön, joten viimeinen ääntyvä kirjain on ต: loppu on -t.' },
+      { thai: 'ยักษ์', note: 'ษ์ on äänetön, joten viimeinen ääntyvä kirjain on ก: loppu on -k.' },
+    ],
+  },
+  {
+    heading: 'Äänetön ร',
+    paragraphs: ['Alun kirjainparit ทร (s) ja สร (s) luetaan usein pelkkänä s-äänteenä: kirjainta ร ei lausuta. Luokan ratkaisee silti ensimmäinen kirjain.'],
+    words: [
+      { thai: 'ทราย', note: 'Alku luetaan s. Luokka tulee kirjaimesta ท: matala.' },
+      { thai: 'สร้าง', note: 'Alku luetaan s. Luokka tulee kirjaimesta ส: korkea.' },
+    ],
+  },
+  {
+    heading: 'Äänetön อ',
+    term: { thai: 'อ นำ', rom: 'ɔɔ nam', fi: '”johtava อ”', speak: 'ออ นำ' },
+    paragraphs: [
+      'Neljässä hyvin yleisessä sanassa kirjaimen ย edessä on äänetön อ. Sitä ei lausuta, mutta tavu käyttäytyy kuin keskiluokan kirjaimella alkava, koska อ on keskiluokan kirjain.',
+      'Sanoja on vain nämä neljä, joten ne voi opetella ulkoa.',
+    ],
+    words: [
+      { thai: 'อย่า', note: '' },
+      { thai: 'อยู่', note: '' },
+      { thai: 'อย่าง', note: '' },
+      { thai: 'อยาก', note: '' },
+    ],
+  },
+]

@@ -48,7 +48,7 @@ export const VOWELS: Vowel[] = [
   ),
   ...pair({ id: 'i', form: '◌ิ', rom: 'i', kind: 'basic', examples: ['กิน', 'คิด', 'ผิด'] }, { id: 'ii', form: '◌ี', rom: 'ii', kind: 'basic', examples: ['ดี', 'ปี', 'มีด'] }),
   ...pair(
-    { id: 'ʉ', form: '◌ึ', rom: 'ʉ', kind: 'basic', note: 'kuin i, mutta huulet levällään ja kieli taaempana', examples: ['ดึก', 'ขึ้น'] },
+    { id: 'ʉ', form: '◌ึ', rom: 'ʉ', kind: 'basic', note: 'Kuin i, mutta kieli taaempana suussa. Huulet pysyvät levällään.', examples: ['ดึก', 'ลึก'] },
     {
       id: 'ʉʉ',
       form: '◌ือ',
@@ -61,26 +61,26 @@ export const VOWELS: Vowel[] = [
       finalPart: 'Loppukonsonantin kanssa vokaalin [อ] jää pois – jäljelle jää vain ◌ื.',
     },
   ),
-  ...pair({ id: 'u', form: '◌ุ', rom: 'u', kind: 'basic', examples: ['ทุก', 'สุข', 'คุณ'] }, { id: 'uu', form: '◌ู', rom: 'uu', kind: 'basic', examples: ['ดู', 'ครู', 'ลูก'] }),
+  ...pair({ id: 'u', form: '◌ุ', rom: 'u', kind: 'basic', examples: ['ทุก', 'สุข', 'คุณ'] }, { id: 'uu', form: '◌ู', rom: 'uu', kind: 'basic', examples: ['ดู', 'หู', 'ลูก'] }),
   ...pair(
-    { id: 'e', form: 'เ◌ะ', withFinal: 'เ◌็◌', rom: 'e', kind: 'basic', examples: [], finalExamples: ['เด็ก', 'เจ็ด', 'เล็ก'] },
+    { id: 'e', form: 'เ◌ะ', withFinal: 'เ◌็◌', rom: 'e', kind: 'basic', examples: ['เตะ'], finalExamples: ['เด็ก', 'เจ็ด', 'เล็ก'] },
     { id: 'ee', form: 'เ◌', rom: 'ee', kind: 'basic', examples: ['เลข', 'เพศ', 'เทพ'] },
   ),
   ...pair(
-    { id: 'ɛ', form: 'แ◌ะ', withFinal: 'แ◌็◌', rom: 'ɛ', kind: 'basic', note: 'kuin suomen ä', examples: ['แพะ'] },
-    { id: 'ɛɛ', form: 'แ◌', rom: 'ɛɛ', kind: 'basic', note: 'kuin suomen ää', examples: ['แมว', 'แปด', 'แม่'] },
+    { id: 'ɛ', form: 'แ◌ะ', withFinal: 'แ◌็◌', rom: 'ɛ', kind: 'basic', note: 'Kuin suomen ä.', examples: ['แพะ'], finalExamples: ['แข็ง'] },
+    { id: 'ɛɛ', form: 'แ◌', rom: 'ɛɛ', kind: 'basic', note: 'Kuin suomen ää.', examples: ['แมว', 'แปด', 'แขก'] },
   ),
   ...pair(
-    { id: 'o', form: 'โ◌ะ', withFinal: '◌◌', rom: 'o', kind: 'basic', note: 'loppukonsonantin kanssa vokaalimerkki jää pois kokonaan', examples: ['โต๊ะ'], finalExamples: ['คน', 'นก', 'รถ'] },
+    { id: 'o', form: 'โ◌ะ', withFinal: '◌◌', rom: 'o', kind: 'basic', note: 'Loppukonsonantin kanssa vokaalimerkki jää pois kokonaan.', examples: ['โต๊ะ'], finalExamples: ['คน', 'นก', 'รถ'] },
     { id: 'oo', form: 'โ◌', rom: 'oo', kind: 'basic', examples: ['โชค', 'โรค', 'โลก'] },
   ),
   ...pair(
-    { id: 'ɔ', form: 'เ◌าะ', rom: 'ɔ', kind: 'basic', note: 'avoin o, kuin englannin ”law” lyhyesti', examples: ['เกาะ', 'เพราะ', 'เงาะ'] },
-    { id: 'ɔɔ', form: '◌อ', withFinal: '◌อ◌', rom: 'ɔɔ', kind: 'basic', note: 'avoin pitkä o', examples: ['ขอ', 'พอ', 'คอ'], finalExamples: ['นอน', 'บอก', 'ชอบ'], part: O_PART, finalPart: `${O_PART} Se pysyy mukana myös loppukonsonantin kanssa.` },
+    { id: 'ɔ', form: 'เ◌าะ', rom: 'ɔ', kind: 'basic', note: 'Avoin o, kuin englannin ”law” lyhyesti.', examples: ['เกาะ', 'เคาะ', 'เงาะ'] },
+    { id: 'ɔɔ', form: '◌อ', withFinal: '◌อ◌', rom: 'ɔɔ', kind: 'basic', note: 'Avoin pitkä o, kuin englannin ”law”.', examples: ['ขอ', 'พอ', 'คอ'], finalExamples: ['นอน', 'บอก', 'ชอบ'], part: O_PART, finalPart: `${O_PART} Se pysyy mukana myös loppukonsonantin kanssa.` },
   ),
   ...pair(
-    { id: 'ə', form: 'เ◌อะ', rom: 'ə', kind: 'basic', note: 'kuin ö, mutta huulet levällään', examples: [], part: O_PART },
-    { id: 'əə', form: 'เ◌อ', withFinal: 'เ◌ิ◌', rom: 'əə', kind: 'basic', note: 'ย:n edellä muoto on เ◌ย (เลย ləəi)', examples: ['เธอ', 'เจอ'], finalExamples: ['เดิน', 'เปิด', 'เชิญ'], part: `${O_PART} Loppukonsonantin kanssa muoto on เ◌ิ◌ (เดิน dəən).` },
+    { id: 'ə', form: 'เ◌อะ', rom: 'ə', kind: 'basic', note: 'Kuin ö, mutta huulet levällään.', examples: ['เยอะ'], part: O_PART },
+    { id: 'əə', form: 'เ◌อ', withFinal: 'เ◌ิ◌', rom: 'əə', kind: 'basic', note: 'Kirjaimen ย edellä muoto on เ◌ย, kuten sanassa เลย ləəi.', examples: ['เธอ', 'เจอ'], finalExamples: ['เดิน', 'เปิด', 'เชิญ'], part: `${O_PART} Loppukonsonantin kanssa muoto on เ◌ิ◌ (เดิน dəən).` },
   ),
   ...pair({ id: 'ia', form: 'เ◌ียะ', rom: 'ia', kind: 'diphthong', examples: [], part: Y_PART }, { id: 'iia', form: 'เ◌ีย', rom: 'iia', kind: 'diphthong', examples: ['เรียน', 'เปียก', 'เมีย'], part: Y_PART }),
   ...pair({ id: 'ʉa', form: 'เ◌ือะ', rom: 'ʉa', kind: 'diphthong', examples: [], part: O_PART }, { id: 'ʉʉa', form: 'เ◌ือ', rom: 'ʉʉa', kind: 'diphthong', examples: ['เสือ', 'เมือง', 'เลือด'], part: `${O_PART} Se pysyy mukana myös loppukonsonantin kanssa (เมือง mʉʉang).` }),
@@ -92,16 +92,16 @@ export const VOWELS: Vowel[] = [
       withFinal: '◌ว◌',
       rom: 'uua',
       kind: 'diphthong',
-      examples: ['ตัว', 'หัว', 'ครัว'],
+      examples: ['ตัว', 'หัว', 'วัว'],
       finalExamples: ['สวย', 'สวน', 'ขวด'],
       part: W_PART,
       finalPart: `${W_PART} Loppukonsonantin kanssa ◌ั jää pois: สวน sǔuan = s + uua + n.`,
     },
   ),
-  { id: 'am', form: '◌ำ', rom: 'am', len: 'short', kind: 'special', note: 'päättyy m-ääneen. Kirjoitettuna lyhyt – muutamassa sanassa (น้ำ náam, vesi) ääntyy pitkänä. Toonimerkki pinotaan ◌ำ:n pikkuympyrän yläpuolelle, siksi muoto näyttää erilaiselta: น้ำ náam = น + ◌้ + ◌ำ.', examples: ['ดำ', 'ทำ', 'คำ'] },
-  { id: 'ai-malai', form: 'ไ◌', rom: 'ai', len: 'short', kind: 'special', note: 'Merkin nimi on ไม้มลาย (máai má-laai). Tavallisin tapa kirjoittaa ai. Kirjoitettuna lyhyt – muutamassa sanassa (ได้ dâai, ไม้ máai) ääntyy pitkänä.', examples: ['ไป', 'ไฟ', 'ไกล'] },
-  { id: 'ai-muan', form: 'ใ◌', rom: 'ai', len: 'short', kind: 'special', note: 'Merkin nimi on ไม้ม้วน (máai múuan). Sama äänne kuin ไ◌, mutta vain noin 20 sanassa.', examples: ['ใจ', 'ใน', 'ใคร'] },
-  { id: 'ao', form: 'เ◌า', rom: 'ao', len: 'short', kind: 'special', note: 'päättyy o-liukuun', examples: ['เอา', 'เรา', 'เสา'] },
+  { id: 'am', form: '◌ำ', rom: 'am', len: 'short', kind: 'special', note: 'Päättyy m-ääneen. Kirjoitettuna lyhyt – muutamassa sanassa (น้ำ náam, vesi) ääntyy pitkänä. Toonimerkki pinotaan ◌ำ:n pikkuympyrän yläpuolelle, siksi muoto näyttää erilaiselta: น้ำ náam = น + ◌้ + ◌ำ.', examples: ['ดำ', 'ทำ', 'คำ'] },
+  { id: 'ai-malai', form: 'ไ◌', rom: 'ai', len: 'short', kind: 'special', note: 'Merkin nimi on ไม้มลาย (máai má-laai). Tavallisin tapa kirjoittaa ai. Kirjoitettuna lyhyt – muutamassa sanassa (ได้ dâai, ไม้ máai) ääntyy pitkänä.', examples: ['ไป', 'ไฟ', 'ไว'] },
+  { id: 'ai-muan', form: 'ใ◌', rom: 'ai', len: 'short', kind: 'special', note: 'Merkin nimi on ไม้ม้วน (máai múuan). Sama äänne kuin ไ◌, mutta vain noin 20 sanassa.', examples: ['ใจ', 'ใน', 'ใบ'] },
+  { id: 'ao', form: 'เ◌า', rom: 'ao', len: 'short', kind: 'special', note: 'Päättyy o-ääneen.', examples: ['เอา', 'เรา', 'เสา'] },
 ]
 
 export const VOWEL_BY_ID: ReadonlyMap<string, Vowel> = new Map(VOWELS.map((v) => [v.id, v]))

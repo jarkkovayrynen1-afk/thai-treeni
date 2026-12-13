@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CONSONANTS } from '../src/data/consonants'
-import { INTROS, VOWEL_LESSONS } from '../src/data/lessons'
+import { INTROS, READING_RULES, VOWEL_LESSONS } from '../src/data/lessons'
 import { VOWELS } from '../src/data/vowels'
 
 // The learner cannot read Thai words yet, so every Thai WORD in explanatory text must be
@@ -9,6 +9,7 @@ import { VOWELS } from '../src/data/vowels'
 const TEXTS: [where: string, text: string][] = [
   ...Object.entries(INTROS).flatMap(([id, i]) => [...i.paragraphs, i.classLine ?? ''].map((t): [string, string] => [id, t])),
   ...VOWEL_LESSONS.flatMap((l) => (l.intro ? l.intro.paragraphs.map((t): [string, string] => [l.id, t]) : [])),
+  ...READING_RULES.flatMap((r) => [r.heading, ...r.paragraphs, ...r.words.map((w) => w.note)].filter(Boolean).map((t): [string, string] => ['ld-2', t])),
   ...VOWELS.flatMap((v) => [v.note, v.part, v.finalPart].filter(Boolean).map((t): [string, string] => [v.id, t!])),
   ...CONSONANTS.flatMap((c) => [c.usage, c.initialNote].filter(Boolean).map((t): [string, string] => [c.char, t!])),
 ]

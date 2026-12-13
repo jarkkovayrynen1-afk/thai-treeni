@@ -1,4 +1,4 @@
-import { consonant, FINAL_SOUNDS } from '../data/consonants'
+import { CLASS_ORDER, consonant, FINAL_SOUNDS } from '../data/consonants'
 import type { ConsonantClass, FinalSound, Liveness, VowelLength } from '../data/types'
 import { VOWELS, vowelForm } from '../data/vowels'
 import { WORDS } from '../data/words'
@@ -6,7 +6,7 @@ import { pickWeighted, shuffle, weight, type ItemStat, type Rng } from '../engin
 import type { DrillId } from '../storage/store'
 
 export type Question =
-  | { kind: 'class'; letter: string }
+  | { kind: 'class'; letter: string; options: ConsonantClass[] }
   | { kind: 'initial'; letter: string; options: string[] }
   | { kind: 'final'; letter: string; options: FinalSound[] }
   | { kind: 'sound'; sound: string; options: string[]; correct: string[] }
@@ -18,7 +18,6 @@ export type Answer = ConsonantClass | FinalSound | VowelLength | Liveness | stri
 
 export type Stats = Record<DrillId, Record<string, ItemStat>>
 
-const ALL_INITIALS = ['g', 'k', 'ng', 'j', 'ch', 's', 'y', 'd', 'dt', 't', 'n', 'b', 'bp', 'p', 'f', 'm', 'r', 'l', 'w', 'h', '']
 /** Sounds a beginner mixes up, used first as distractors. */
 const CONFUSABLE: Record<string, string[]> = {
   g: ['k', 'dt', 'bp'], k: ['g', 'h', 't'], dt: ['t', 'd', 'g'], t: ['dt', 'd', 'k'],
@@ -35,7 +34,6 @@ const CONFUSABLE: Record<string, string[]> = {
 export const ALSO_RIGHT: Record<string, string[]> = { ห: [''], ฑ: ['d'], ร: ['l'] }
 const alsoRight = (letter: string, sound: string) => ALSO_RIGHT[letter]?.includes(sound) ?? false
 
-const ALL_VOWEL_SOUNDS = [...new Set(VOWELS.map((v) => v.rom))]
 const WORD_BY_THAI = new Map(WORDS.map((w) => [w.thai, w]))
 
 export const wordOf = (thai: string) => {
@@ -44,12 +42,36 @@ export const wordOf = (thai: string) => {
   return w
 }
 
-export const drillApplies = (drill: DrillId, pool: readonly string[]): boolean =>
-  drill === 'final' ? pool.some((l) => consonant(l).final !== null) : pool.length > 0
+const initialsOf = (letters: readonly string[]) => uniq(letters.map((l) => consonant(l).initial))
+const finalsOf = (letters: readonly string[]) => FINAL_SOUNDS.filter((f) => letters.some((l) => consonant(l).final === f))
+const classesOf = (letters: readonly string[]) => CLASS_ORDER.filter((c) => letters.some((l) => consonant(l).cls === c))
+
+/**
+ * Can this drill ask a fair question? Every answer option comes from what has been taught
+ * (`known`), so a drill needs at least two taught answers to choose between — otherwise
+ * it stays closed rather than offering sounds or classes the learner has not met.
+ */
+export function drillApplies(drill: DrillId, pool: readonly string[], known: readonly string[] = pool): boolean {
+  if (!pool.length) return false
+  const all = uniq([...pool, ...known])
+  switch (drill) {
+    case 'class':
+      return classesOf(all).length >= 2
+    case 'initial':
+    case 'sound':
+      return initialsOf(all).length >= 2
+    case 'final':
+      return finalsOf(pool).length >= 1 && finalsOf(all).length >= 2
+    default:
+      return true
+  }
+}
 
 export interface QuestionContext {
   /** Letters, vowel form ids or words, depending on the drill's family. */
   pool: readonly string[]
+  /** Everything taught so far in this family (defaults to the pool): answer options come from here. */
+  known?: readonly string[]
   stats: Stats
   /** Items shown in the last couple of questions, to avoid instant repeats. */
   recent: readonly string[]
@@ -58,33 +80,40 @@ export interface QuestionContext {
 
 export function makeQuestion(drill: DrillId, ctx: QuestionContext): Question {
   const { pool, stats, recent, rng } = ctx
+  const known = uniq([...pool, ...(ctx.known ?? [])])
   const w = (item: string) => weight(stats[drill][item])
   const pick = (items: readonly string[]) => pickWeighted(items, w, recent, rng)
 
   switch (drill) {
-    case 'class':
-      return { kind: 'class', letter: pick(pool) }
+    case 'class': {
+      // One lesson holds one class, so asking only its letters would always have the same
+      // answer. Then mix in letters of the other classes learned so far.
+      const letters = classesOf(pool).length >= 2 ? pool : known
+      const letter = pickWeighted(letters, (l) => w(l) * (pool.includes(l) ? 2 : 1), recent, rng)
+      return { kind: 'class', letter, options: classesOf(known) }
+    }
 
     case 'initial': {
       const letter = pick(pool)
       const right = consonant(letter).initial
-      const poolSounds = [...new Set(pool.map((l) => consonant(l).initial))]
-      const distractors = uniq([...shuffle(CONFUSABLE[right] ?? [], rng), ...shuffle(poolSounds, rng), ...shuffle(ALL_INITIALS, rng)])
-        .filter((s) => s !== right && !alsoRight(letter, s))
+      const taught = initialsOf(known)
+      const distractors = uniq([...shuffle(CONFUSABLE[right] ?? [], rng), ...shuffle(taught, rng)])
+        .filter((s) => taught.includes(s) && s !== right && !alsoRight(letter, s))
         .slice(0, 3)
       return { kind: 'initial', letter, options: shuffle([right, ...distractors], rng) }
     }
 
     case 'final':
-      return { kind: 'final', letter: pick(pool.filter((l) => consonant(l).final !== null)), options: FINAL_SOUNDS }
+      return { kind: 'final', letter: pick(pool.filter((l) => consonant(l).final !== null)), options: finalsOf(known) }
 
     case 'sound': {
-      const bySound = new Map<string, string[]>()
-      for (const l of pool) bySound.set(consonant(l).initial, [...(bySound.get(consonant(l).initial) ?? []), l])
+      const lettersOf = (s: string) => known.filter((l) => consonant(l).initial === s)
       // A sound is as urgent as its weakest letter.
-      const sound = pickWeighted([...bySound.keys()], (s) => Math.max(...bySound.get(s)!.map(w)), recent, rng)
-      const correct = bySound.get(sound)!
-      const others = shuffle(pool.filter((l) => !correct.includes(l) && !alsoRight(l, sound)), rng)
+      const sound = pickWeighted(initialsOf(pool), (s) => Math.max(...lettersOf(s).map(w)), recent, rng)
+      const correct = lettersOf(sound)
+      // Letters being practised first, then others learned earlier.
+      const wrong = known.filter((l) => !correct.includes(l) && !alsoRight(l, sound))
+      const others = [...shuffle(wrong.filter((l) => pool.includes(l)), rng), ...shuffle(wrong.filter((l) => !pool.includes(l)), rng)]
       const options = shuffle([...correct, ...others.slice(0, Math.max(3, 8 - correct.length))].slice(0, 8), rng)
       return { kind: 'sound', sound, options, correct }
     }
@@ -92,11 +121,12 @@ export function makeQuestion(drill: DrillId, ctx: QuestionContext): Question {
     case 'vowelSound': {
       const form = pick(pool)
       const v = vowelForm(form).vowel
-      // The length partner is the classic mistake, so it is always one of the options.
+      const soundsOf = (forms: readonly string[]) => uniq(forms.map((f) => vowelForm(f).vowel.rom))
+      const taught = soundsOf(known)
+      // The length partner is the classic mistake, so it is always an option once taught.
       const partner = v.pair ? [VOWELS.find((x) => x.id === v.pair)!.rom] : []
-      const poolSounds = shuffle([...new Set(pool.map((f) => vowelForm(f).vowel.rom))], rng)
-      const distractors = uniq([...partner, ...poolSounds, ...shuffle(ALL_VOWEL_SOUNDS, rng)])
-        .filter((s) => s !== v.rom)
+      const distractors = uniq([...partner, ...shuffle(soundsOf(pool), rng), ...shuffle(taught, rng)])
+        .filter((s) => taught.includes(s) && s !== v.rom)
         .slice(0, 3)
       return { kind: 'vowelSound', form, options: shuffle([v.rom, ...distractors], rng) }
     }

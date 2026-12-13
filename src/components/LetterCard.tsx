@@ -28,6 +28,12 @@ export function LetterCard({ char }: { char: string }) {
         <div className="muted">
           {letterNameRom(c)} · ”{c.nameFi}”
         </div>
+        {c.name.includes('์') && (
+          <span className="small muted">
+            Nimen viimeinen kirjain <span className={`th letter ${consonant(c.name[c.name.indexOf('์') - 1]).cls} silent`}>{c.name[c.name.indexOf('์') - 1]}</span> on äänetön: merkki ◌์
+            vaientaa sen.
+          </span>
+        )}
         <ToneMarkNote texts={[c.name, c.usage ?? '']} />
       </div>
       <div className="facts">
@@ -39,7 +45,7 @@ export function LetterCard({ char }: { char: string }) {
         <div className="fact">
           <div className="k">Tavun lopussa</div>
           <div className="v">{c.final ? FINAL_LABEL[c.final] : '—'}</div>
-          <div className="h">{c.final ? FINAL_HINT[c.final] : 'ei voi olla lopussa'}</div>
+          <div className="h">{c.final ? FINAL_HINT[c.final] : 'ei voi olla loppukonsonantti'}</div>
         </div>
       </div>
       {c.usage && (

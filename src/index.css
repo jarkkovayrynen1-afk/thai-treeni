@@ -543,6 +543,10 @@ p {
   grid-template-columns: 1fr 1fr;
 }
 
+.answers.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
 .answers.four {
   grid-template-columns: repeat(4, 1fr);
 }

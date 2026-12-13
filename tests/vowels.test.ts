@@ -6,7 +6,7 @@ import { isCorrect, makeQuestion, type Stats } from '../src/drills/questions'
 import { liveDeadReason } from '../src/engine/liveDead'
 import { parseRom } from '../src/engine/paiboon'
 import { analyzeSpelling } from '../src/engine/spelling'
-import { resolvePool, wordPool } from '../src/progress'
+import { resolvePool } from '../src/progress'
 
 const WORD = new Map(WORDS.map((w) => [w.thai, w]))
 const TONE_MARKS = /[่-๋]/g
@@ -53,8 +53,8 @@ describe('vowel examples', () => {
   })
 
   it('has examples for every common vowel', () => {
-    const rare = new Set(['ə', 'ia', 'ʉa', 'ua', 'e+', 'ɛ+'])
-    for (const f of VOWEL_FORMS) if (!rare.has(f.id) && !(f.id === 'e')) expect([f.id, f.examples.length > 0]).toEqual([f.id, true])
+    const rare = new Set(['ia', 'ʉa', 'ua'])
+    for (const f of VOWEL_FORMS) if (!rare.has(f.id)) expect([f.id, f.examples.length > 0]).toEqual([f.id, true])
   })
 })
 
@@ -122,15 +122,5 @@ describe('phase 2 questions', () => {
     }
     expect(dead / 1000).toBeGreaterThan(0.4)
     expect(dead / 1000).toBeLessThan(0.6)
-  })
-
-  it('use only readable words once enough letters are learned', () => {
-    expect(wordPool([]).length).toBe(WORDS.length) // nothing readable yet → everything
-    const known = new Set('กจดต')
-    const early = wordPool(['mid-1'])
-    expect(early.length).toBeGreaterThanOrEqual(20)
-    for (const t of early) for (const ch of t) if (/[ก-ฮ]/.test(ch)) expect([t, known.has(ch)]).toEqual([t, true])
-    const all = wordPool(['mid-1', 'mid-2', 'high-1', 'high-2', 'lowp-1', 'lowp-2', 'lows-1', 'lows-2'])
-    expect(all.length).toBeLessThan(WORDS.length) // ยักษ์, กฎ … need rare letters
   })
 })

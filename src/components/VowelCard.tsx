@@ -1,4 +1,4 @@
-import { VOWEL_BY_ID, speakableVowel, vowelForm, type VowelForm } from '../data/vowels'
+import { SLOT, VOWEL_BY_ID, speakableVowel, vowelForm, type VowelForm } from '../data/vowels'
 import { LEN_FI } from '../i18n/fi'
 import { wordOf } from '../drills/questions'
 import { RichText, SpeakButton, ThaiText, ToneMarkNote } from './common'
@@ -30,7 +30,7 @@ export function VowelExamples({ form, limit = 3, explainMarks = true }: { form: 
           </span>
         )
       })}
-      {explainMarks && <ToneMarkNote texts={shown} />}
+      {explainMarks && <ToneMarkNote texts={shown} compact />}
     </span>
   )
 }
@@ -55,7 +55,11 @@ export function VowelCard({ id }: { id: string }) {
       {isSilentO && <p>Kahden konsonantin välissä ei ole vokaalimerkkiä → luetaan lyhyellä o:lla.</p>}
       {f.withFinal && !isSilentO && (
         <p className="small muted">
-          Sama äänne kuin <VowelFormText id={v.id} />, mutta tällä muodolla, kun perään tulee loppukonsonantti.
+          {f.text.replaceAll(SLOT, '') === v.form.replaceAll(SLOT, '') ? (
+            <>Tämä vokaali ei muutu: muoto on sama kuin <VowelFormText id={v.id} /> myös loppukonsonantin kanssa.</>
+          ) : (
+            <>Sama äänne kuin <VowelFormText id={v.id} />, mutta tällä muodolla, kun perään tulee loppukonsonantti.</>
+          )}
         </p>
       )}
       {f.part && (

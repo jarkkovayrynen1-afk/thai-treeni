@@ -7,9 +7,11 @@ import type { ConsonantClass, Liveness, VowelLength, Word } from '../data/types'
 import { speakableVowel, VOWEL_BY_ID, vowelForm } from '../data/vowels'
 import { exampleFor } from '../drills/examples'
 import { drillApplies, isCorrect, itemResults, makeQuestion, questionItem, wordOf, type Answer, type Question } from '../drills/questions'
+import { taughtSkills } from '../curriculum'
 import { liveDeadReason } from '../engine/liveDead'
+import { analyzeSpelling } from '../engine/spelling'
 import { CLASS_FI, CLASS_SHAPE, DRILL_FI, FINAL_LABEL, initialLabel, LEN_FI, LIVE_FI } from '../i18n/fi'
-import { drillsOf, familyOf, POOL_PREFIX, resolvePool, type Family } from '../progress'
+import { drillsOf, familyOf, learnedItems, nextReadingLesson, POOL_PREFIX, resolvePool, type Family } from '../progress'
 import { href, navigate } from '../router'
 import { speak, useThaiVoice } from '../speech/speak'
 import { getState, recordAnswer, recordRound, useAppState, type DrillId, type DrillParam } from '../storage/store'
@@ -54,16 +56,18 @@ function thaiInExplanation(q: Question): string[] {
   if (q.kind !== 'class' && q.kind !== 'initial' && q.kind !== 'final') return []
   const c = consonant(q.letter)
   if (q.kind === 'class') return c.cls !== 'low' ? [MNEMONIC[c.cls].thai] : []
-  return [c.name, exampleFor(c.char, q.kind)?.thai ?? '']
+  return [c.name, exampleFor(c.char, q.kind, taughtNow())?.thai ?? '']
 }
+
+const taughtNow = () => taughtSkills(getState().lessonsDone)
 
 /** Listening before answering gives the answer away, except in sound questions. */
 const listeningIsHint = (q: Question) => q.kind !== 'sound'
 
 const EMPTY_TEXT: Record<Family, string> = {
-  consonant: 'Tähän harjoitukseen ei ole vielä kirjaimia. Käy ensin läpi oppitunti.',
-  vowel: 'Tähän harjoitukseen ei ole vielä vokaaleja. Käy ensin läpi vokaalioppitunti.',
-  syllable: 'Käy ensin läpi oppitunti ”Elävä ja kuollut tavu”.',
+  consonant: 'Tähän harjoitukseen ei ole vielä tarpeeksi opittuja kirjaimia. Käy läpi seuraava oppitunti.',
+  vowel: 'Tähän harjoitukseen ei ole vielä tarpeeksi opittuja vokaaleja. Käy läpi vokaalioppitunti.',
+  syllable: 'Tämä harjoitus kysyy vain tavuja, joiden kaikki kirjaimet, vokaalit ja säännöt olet jo käynyt läpi. Niitä ei ole vielä tarpeeksi.',
 }
 
 export function Drill({ drill, mode, poolSpec }: { drill: DrillParam; mode: 'calm' | 'fast'; poolSpec: string | null }) {
@@ -71,7 +75,8 @@ export function Drill({ drill, mode, poolSpec }: { drill: DrillParam; mode: 'cal
   const family = familyOf(drill)
   // The pool is fixed for the round, even if a lesson gets marked done meanwhile.
   const pool = useMemo(() => resolvePool(poolSpec, getState().lessonsDone, family), [poolSpec, family])
-  const drills = useMemo(() => drillsOf(drill).filter((d) => drillApplies(d, pool)), [drill, pool])
+  const known = useMemo(() => learnedItems(getState().lessonsDone, family), [family])
+  const drills = useMemo(() => drillsOf(drill).filter((d) => drillApplies(d, pool, known)), [drill, pool, known])
 
   const [round, setRound] = useState(0)
   const [results, setResults] = useState<Result[]>([])
@@ -93,7 +98,7 @@ export function Drill({ drill, mode, poolSpec }: { drill: DrillParam; mode: 'cal
   const nextQuestion = useCallback(() => {
     clearTimers()
     const d = drills[Math.floor(Math.random() * drills.length)]
-    const question = makeQuestion(d, { pool, stats: getState().stats, recent: recent.current, rng: Math.random })
+    const question = makeQuestion(d, { pool, known, stats: getState().stats, recent: recent.current, rng: Math.random })
     const keep = Math.min(2, pool.length - 1)
     recent.current = keep > 0 ? [...recent.current, questionItem(question)].slice(-keep) : []
     setQ(question)
@@ -101,7 +106,7 @@ export function Drill({ drill, mode, poolSpec }: { drill: DrillParam; mode: 'cal
     setPicked([])
     setHinted(false)
     setPhase('asking')
-  }, [drills, pool])
+  }, [drills, pool, known])
 
   useEffect(() => {
     if (drills.length) nextQuestion()
@@ -154,9 +159,15 @@ export function Drill({ drill, mode, poolSpec }: { drill: DrillParam; mode: 'cal
         </div>
         <div className="card stack">
           <p>{EMPTY_TEXT[family]}</p>
-          <a className="btn primary" href={href('oppitunnit')}>
-            Oppitunnit
-          </a>
+          {family === 'syllable' && nextReadingLesson(getState().lessonsDone) ? (
+            <a className="btn primary" href={href(`oppitunti/${nextReadingLesson(getState().lessonsDone)!.id}`)}>
+              Seuraavaksi: {nextReadingLesson(getState().lessonsDone)!.title}
+            </a>
+          ) : (
+            <a className="btn primary" href={href('oppitunnit')}>
+              Oppitunnit
+            </a>
+          )}
         </div>
       </div>
     )
@@ -306,7 +317,7 @@ function Answers({
       const right = consonant(q.letter).cls
       return (
         <div className={`answers ${locked ? 'locked' : ''}`}>
-          {CLASS_BUTTONS.map((c) => (
+          {CLASS_BUTTONS.filter((c) => q.options.includes(c)).map((c) => (
             <button key={c} type="button" className={`answer class-btn ${c} ${state(c, c === right)}`} disabled={locked} onClick={() => submit(c)}>
               {CLASS_SHAPE[c]} {capitalize(CLASS_FI[c])}
               {mark(c, c === right)}
@@ -319,7 +330,7 @@ function Answers({
       return buttons(q.options, initialLabel, 'two')
     case 'final':
       return (
-        buttons(q.options, (f) => FINAL_LABEL[f as keyof typeof FINAL_LABEL], 'four', 'compact')
+        buttons(q.options, (f) => FINAL_LABEL[f as keyof typeof FINAL_LABEL], q.options.length <= 2 ? 'two' : q.options.length === 3 ? 'three' : 'four', 'compact')
       )
     case 'vowelSound':
       return buttons(q.options, (s) => <span className="rom">{s}</span>, 'two')
@@ -412,7 +423,7 @@ function Explanation({ q }: { q: Question }) {
           <span>
             {letter} tavun alussa = <b>{initialLabel(c.initial)}</b> · {c.initialNote ?? SOUND_HINT[c.initial]}
           </span>
-          <WordExample word={exampleFor(c.char, 'initial')} />
+          <WordExample word={exampleFor(c.char, 'initial', taughtNow())} />
           {name}
         </span>
       )
@@ -422,7 +433,7 @@ function Explanation({ q }: { q: Question }) {
           <span>
             {letter} tavun lopussa = <b>{FINAL_LABEL[c.final!]}</b> · {FINAL_HINT[c.final!]}
           </span>
-          <WordExample word={exampleFor(c.char, 'final')} />
+          <WordExample word={exampleFor(c.char, 'final', taughtNow())} />
           {name}
         </span>
       )
@@ -500,9 +511,22 @@ export function LiveDeadExplanation({ thai }: { thai: string }) {
         {why}
         {verdict}
       </span>
+      <SilentLetterNote thai={thai} />
       {w.mark && <span className="small muted">Toonimerkki ei vaikuta siihen, onko tavu elävä vai kuollut.</span>}
     </span>
   )
+}
+
+/** Says which written letter is not pronounced and why, if the word has one. */
+function SilentLetterNote({ thai }: { thai: string }) {
+  const a = analyzeSpelling(thai)
+  const silenced = thai[thai.indexOf('์') - 1]
+  const silent = (char: string) => <span className={`th letter ${consonant(char).cls} silent`}>{char}</span>
+  let note: ReactNode = null
+  if (thai.includes('์')) note = <>{silent(silenced)} on äänetön (merkki ◌์), joten sitä ei lasketa loppukonsonantiksi.</>
+  else if (a.leader) note = <>Alun {silent(a.leader)} on äänetön.</>
+  else if (a.cluster === 'ร' && 'ทสศจ'.includes(a.initial)) note = <>Alun {silent('ร')} on äänetön.</>
+  return note && <span className="small muted">{note}</span>
 }
 
 /** Why a letter has its class: the mnemonic, or its high-class twin. */

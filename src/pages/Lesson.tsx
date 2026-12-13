@@ -4,12 +4,12 @@ import { FAMILY_SLUG } from '../useFamily'
 import { LetterCard } from '../components/LetterCard'
 import { VowelCard, VowelFormText } from '../components/VowelCard'
 import { CONSONANTS, FINAL_SOUNDS } from '../data/consonants'
-import { HO_NAM_TERM, INTROS, LESSON_BY_ID, LIVE_DEAD_TERM, MNEMONIC, VOWEL_LESSON_BY_ID, type ClassIntro } from '../data/lessons'
+import { HO_NAM_TERM, INTROS, LESSON_BY_ID, LIVE_DEAD_TERM, MNEMONIC, READING_LESSON, READING_RULES, VOWEL_LESSON_BY_ID, type ClassIntro } from '../data/lessons'
 import { FINAL_LABEL } from '../i18n/fi'
 import { wordOf } from '../drills/questions'
-import { ALL_LESSONS, FAMILY_MIX, type AnyLesson } from '../progress'
+import { ALL_LESSONS, FAMILY_MIX, nextReadingLesson, resolvePool, type AnyLesson } from '../progress'
 import { href } from '../router'
-import { markLessonDone } from '../storage/store'
+import { markLessonDone, useAppState } from '../storage/store'
 import { LiveDeadExplanation } from './Drill'
 
 /** Steps through `pages`, then a "done" page that unlocks the lesson's items for drills. */
@@ -23,7 +23,11 @@ function LessonShell({ lesson, pages, doneItems }: { lesson: AnyLesson; pages: R
 
   const next = ALL_LESSONS[ALL_LESSONS.indexOf(lesson) + 1]
   const drill = FAMILY_MIX[lesson.family]
-  const pool = lesson.family === 'syllable' ? 'done' : `lesson:${lesson.id}`
+  const pool = `lesson:${lesson.id}`
+  // Syllable drills open only once enough letters and vowels have been taught.
+  const lessonsDone = useAppState((s) => s.lessonsDone)
+  const closed = lesson.family === 'syllable' && !resolvePool(pool, [...lessonsDone, lesson.id], 'syllable').length
+  const opens = closed ? nextReadingLesson(lessonsDone) : undefined
 
   return (
     <div className="page">
@@ -41,11 +45,22 @@ function LessonShell({ lesson, pages, doneItems }: { lesson: AnyLesson; pages: R
         <div className="card stack" style={{ textAlign: 'center' }}>
           <h2>Oppitunti käyty!</h2>
           {doneItems}
-          <p className="muted">Nämä ovat nyt mukana harjoituksissa. Harjoittele heti, niin ne jäävät mieleen.</p>
-          <a className="btn primary block" href={href('harjoitus', { drill, mode: 'calm', pool })}>
-            Harjoittele näitä
-          </a>
-          {next && (
+          {opens ? (
+            <>
+              <p className="muted">Harjoitus aukeaa, kun olet käynyt läpi vielä muutaman kirjaimen ja vokaalin. Siinä kysytään vain tavuja, jotka osaat jo lukea.</p>
+              <a className="btn primary block" href={href(`oppitunti/${opens.id}`)}>
+                Seuraavaksi: {opens.title}
+              </a>
+            </>
+          ) : (
+            <>
+              <p className="muted">Nämä ovat nyt mukana harjoituksissa. Harjoittele heti, niin ne jäävät mieleen.</p>
+              <a className="btn primary block" href={href('harjoitus', { drill, mode: 'calm', pool })}>
+                Harjoittele näitä
+              </a>
+            </>
+          )}
+          {next && !opens && (
             <a className="btn block" href={href(`oppitunti/${next.id}`)}>
               Seuraava: {next.title}
             </a>
@@ -164,6 +179,7 @@ export function LessonPage({ id }: { id: string }) {
     )
   }
   if (lesson.family === 'vowel') return <VowelLesson lesson={lesson} />
+  if (lesson.id === READING_LESSON.id) return <ReadingLesson lesson={lesson} />
   if (lesson.family === 'syllable') return <LiveDeadLesson lesson={lesson} />
   return <ConsonantLesson lesson={lesson} />
 }
@@ -180,6 +196,7 @@ function ConsonantLesson({ lesson }: { lesson: AnyLesson }) {
             {mnemonic && (
               <div className="mnemonic" style={{ borderColor: `var(--${l.cls})` }}>
                 <ThaiText text={mnemonic.thai} className="mn-thai" />
+                <div className="small">{mnemonic.rom}</div>
                 <div className="small muted">{mnemonic.fi}</div>
                 <ToneMarkNote texts={[mnemonic.thai]} compact />
               </div>
@@ -207,6 +224,51 @@ function VowelLesson({ lesson }: { lesson: AnyLesson }) {
       {l.forms.map((f) => (
         <VowelFormText key={f} id={f} />
       ))}
+    </div>
+  )
+  return <LessonShell lesson={lesson} pages={pages} doneItems={doneItems} />
+}
+
+/** Rules for reading whole words: clusters, ◌์, silent ร and อ. One page per rule. */
+function ReadingLesson({ lesson }: { lesson: AnyLesson }) {
+  const pages = READING_RULES.map((rule) => (
+    <div key={rule.heading} className="card stack">
+      <h2>
+        <RichText text={rule.heading} />
+      </h2>
+      {rule.term && <TermLine term={rule.term} />}
+      {rule.paragraphs.map((p) => (
+        <p key={p}>
+          <RichText text={p} />
+        </p>
+      ))}
+      <div className="stack" style={{ gap: 10 }}>
+        {rule.words.map(({ thai, note }) => {
+          const w = wordOf(thai)
+          return (
+            <div key={thai} className="rule">
+              <span className="example">
+                <ThaiText text={thai} className="ex-thai" />
+                <SpeakButton text={thai} label={`Kuuntele ${w.rom}`} />
+                <span className="small muted">
+                  {w.rom} · {w.fi}
+                </span>
+              </span>
+              {note && (
+                <p className="small">
+                  <RichText text={note} />
+                </p>
+              )}
+            </div>
+          )
+        })}
+      </div>
+      <ToneMarkNote texts={rule.words.map((w) => w.thai)} />
+    </div>
+  ))
+  const doneItems = (
+    <div style={{ fontSize: '1.4rem' }}>
+      <ThaiText text="ปลา · สัตว์ · ทราย · อยู่" />
     </div>
   )
   return <LessonShell lesson={lesson} pages={pages} doneItems={doneItems} />

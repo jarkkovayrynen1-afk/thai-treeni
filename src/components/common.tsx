@@ -49,8 +49,10 @@ function ThaiToken({ token, hideClass }: { token: string; hideClass: boolean }) 
       {clusters.map((c, i) => {
         const cons = CONSONANT_BY_CHAR.get(c.text[0])
         if (!cons || hideClass || c.role === 'vowel') return <span key={i}>{c.text}</span>
+        // A letter under ◌์ is silent in any word, also ones the app has no roles for.
+        const silent = c.role === 'silent' || c.text.includes('\u0E4C')
         return (
-          <span key={i} className={`letter ${cons.cls}${c.role === 'silent' ? ' silent' : ''}`} title={c.role === 'silent' ? 'äänetön' : undefined}>
+          <span key={i} className={`letter ${cons.cls}${silent ? ' silent' : ''}`} title={silent ? 'äänetön' : undefined}>
             {c.text}
           </span>
         )
@@ -97,7 +99,7 @@ export function ToneMarkNote({ texts, compact = false }: { texts: string[]; comp
   const names = marks.map((m) => TONE_MARK_NAME[m]).join(', ')
   // RichText keeps every Thai bit (◌่, ไม้เอก) inside .th, which gives it room to breathe.
   const text = compact
-    ? `${shown} = toonimerkki (${names}) – opetellaan myöhemmin.`
+    ? `${shown} = ${marks.length === 1 ? 'toonimerkki' : 'toonimerkkejä'} – opetellaan myöhemmin.`
     : marks.length === 1
       ? `${shown} kirjaimen yllä on toonimerkki (${names}). Se kertoo, millä toonilla tavu lausutaan – toonimerkit opetellaan myöhemmin.`
       : `${shown} kirjainten yllä ovat toonimerkkejä (${names}). Ne kertovat, millä toonilla tavu lausutaan – toonimerkit opetellaan myöhemmin.`
