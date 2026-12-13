@@ -14,7 +14,7 @@ import { analyzeSpelling } from './engine/spelling'
  * shapes come from their lessons; the rest are reading rules:
  * - ho-nam / o-nam: silent leading ห (หมา) / อ (อยู่)
  * - cluster: two consonants at the start (ปลา)
- * - silent-r: ทร, สร where the ร is not pronounced (ทราย)
+ * - silent-r: ทร read as one sound s (ทราย), สร with a silent ร (สร้าง)
  * - karan: a letter silenced by ◌์ (สัตว์)
  * - live-dead: the rule itself, including that tone marks do not matter
  * - odd-length: spoken shorter or longer than written (ต้อง, ได้) — taught nowhere yet

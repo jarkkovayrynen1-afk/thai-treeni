@@ -55,7 +55,8 @@ describe('letter roles in words', () => {
     ['หมา', 'sco'], // silent ห
     ['อยาก', 'scoc'], // อ นำ
     ['ยักษ์', 'cocso'], // ษ under ์ is silent
-    ['ทราย', 'csoc'], // ทร = s
+    ['ทราย', 'ccoc'], // ทร spells s together: neither letter is merely silent
+    ['สร้าง', 'csooc'], // here the ร is silent
     ['ขวา', 'cco'], // ว in a cluster is a consonant
     ['ขวด', 'cvc'], // medial ว is the vowel
     ['เดี๋ยว', 'ocoovc'],

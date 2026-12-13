@@ -7,13 +7,13 @@ import { analyzeSpelling } from './spelling'
  * What each written character does in a syllable:
  * - consonant: pronounced consonant (coloured by class)
  * - silent: written but not pronounced — the leading ห/อ (ห นำ, อ นำ), a letter under ์,
- *   or the ร in ทร/สร/จร/ศร
+ *   or the ร in สร/จร/ศร. Not ทร: there both letters together spell one sound, s
  * - vowel: อ ว ย acting as part of a vowel (มือ, ตัว, เมีย)
  * - other: vowel signs and tone marks
  */
 export type CharRole = 'consonant' | 'silent' | 'vowel' | 'other'
 
-const SILENT_R_AFTER = 'ทสศจ'
+const SILENT_R_AFTER = 'สศจ'
 
 export function syllableRoles(thai: string): CharRole[] {
   const chars = [...thai]

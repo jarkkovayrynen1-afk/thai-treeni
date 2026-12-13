@@ -517,7 +517,7 @@ export function LiveDeadExplanation({ thai }: { thai: string }) {
   )
 }
 
-/** Says which written letter is not pronounced and why, if the word has one. */
+/** Says what is not read letter by letter: a silent letter, or ทร = s. */
 function SilentLetterNote({ thai }: { thai: string }) {
   const a = analyzeSpelling(thai)
   const silenced = thai[thai.indexOf('์') - 1]
@@ -525,7 +525,8 @@ function SilentLetterNote({ thai }: { thai: string }) {
   let note: ReactNode = null
   if (thai.includes('์')) note = <>{silent(silenced)} on äänetön (merkki ◌์), joten sitä ei lasketa loppukonsonantiksi.</>
   else if (a.leader) note = <>Alun {silent(a.leader)} on äänetön.</>
-  else if (a.cluster === 'ร' && 'ทสศจ'.includes(a.initial)) note = <>Alun {silent('ร')} on äänetön.</>
+  else if (a.cluster === 'ร' && a.initial === 'ท') note = <>Alun <ThaiText text="ทร" /> luetaan yhdessä s.</>
+  else if (a.cluster === 'ร' && 'สศจ'.includes(a.initial)) note = <>Alun {silent('ร')} on äänetön.</>
   return note && <span className="small muted">{note}</span>
 }
 

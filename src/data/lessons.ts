@@ -247,11 +247,15 @@ export const READING_RULES: ReadingRule[] = [
     ],
   },
   {
-    heading: 'Äänetön ร',
-    paragraphs: ['Alun kirjainparit ทร (s) ja สร (s) luetaan usein pelkkänä s-äänteenä: kirjainta ร ei lausuta. Luokan ratkaisee silti ensimmäinen kirjain.'],
+    heading: 'Kaksi alkua, jotka luetaan s',
+    paragraphs: [
+      'ทร (s): kirjaimet muodostavat yhdessä uuden äänteen. Paria ei lueta kirjain kerrallaan, vaan se ääntyy kuin siinä olisi ซ. Tätä ei voi päätellä kirjaimista – se pitää vain muistaa.',
+      'สร (s): tässä ร on vain äänetön, ja ส lausutaan tavalliseen tapaan.',
+      'Uusissa lainasanoissa pari voidaan lukea myös kirjain kerrallaan, kuten sanassa ทริป tríp (matka).',
+    ],
     words: [
-      { thai: 'ทราย', note: 'Alku luetaan s. Luokka tulee kirjaimesta ท: matala.' },
-      { thai: 'สร้าง', note: 'Alku luetaan s. Luokka tulee kirjaimesta ส: korkea.' },
+      { thai: 'ทราย', note: 'Ei t + r + aai, vaan s + aai. Luokka on matala, kuten kirjaimilla ท ja ซ.' },
+      { thai: 'สร้าง', note: 'ร on äänetön: s + aang. Luokka tulee kirjaimesta ส: korkea.' },
     ],
   },
   {
